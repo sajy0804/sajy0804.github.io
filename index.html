@@ -34,19 +34,18 @@ h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
 .ghost{background:none;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
 .grid{display:grid;gap:14px}
 @media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:28px}}
-.ear{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
-.ear-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ear{display:flex;align-items:center;gap:8px;min-height:44px;max-width:min(48vw,520px);padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--mute);flex:none}
 .ear[data-s=listen] .dot{background:var(--go)}
 .ear[data-s=speech] .dot,.ear[data-s=busy] .dot{background:var(--go);animation:pulse 1.1s ease-in-out infinite}
-.ear[data-s=armed] .dot,.ear[data-s=ask] .dot{background:var(--wait);animation:pulse .8s ease-in-out infinite}
+.ear[data-s=armed] .dot,.ear[data-s=ask] .dot,.ear[data-s=fix] .dot{background:var(--wait);animation:pulse .8s ease-in-out infinite}
 .ear[data-s=error] .dot{background:var(--warn)}
 @keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--go) 25%,transparent)}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none!important}}
-.ear-head b{font-size:20px;line-height:1.2}
-.ear[data-s=armed] .ear-head b,.ear[data-s=ask] .ear-head b{color:var(--wait)}
+.ear b{font-size:16px;line-height:1.2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ear[data-s=armed] b,.ear[data-s=ask] b,.ear[data-s=fix] b{color:var(--wait)}
 .ear-hint{font-size:14px;color:var(--mute);flex-basis:100%}
-.voice-warn{margin:0;font-size:14px;line-height:1.5;color:var(--warn);border-left:3px solid var(--warn);padding:2px 0 2px 10px}
+.voice-warn{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);border-radius:14px;padding:10px 14px}
 .meter{height:6px;border-radius:999px;background:var(--line);margin:10px 0 8px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--go);border-radius:inherit;transition:width .12s linear}
 .heard{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);display:grid;gap:2px}
@@ -116,29 +115,55 @@ textarea,input[type=text],input[type=number],input[type=datetime-local],select{w
 .note{font-size:13px;color:var(--mute);margin:14px 0 0}
 input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
 .file{display:none}
+.start{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:var(--card);border:2px solid var(--go);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.start>div:not(.bar){flex:1 1 280px;display:grid;gap:2px}
+.bar[hidden]{display:none}
+.start b{font-size:18px;line-height:1.3}
+.start span{font-size:14px;color:var(--mute)}
+.start .primary{flex:0 0 auto;min-width:170px;min-height:56px;font-size:18px}
+.start .bar{flex-basis:100%;margin-top:2px}
+.start[hidden]{display:none}
+.tap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.tap.two-up{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tb{min-height:66px;border-radius:16px;border:2px solid var(--c);background:var(--s);color:var(--ink);font-size:21px;font-weight:700;line-height:1.15;padding:4px 6px;touch-action:manipulation}
+.tb:active{transform:scale(.97)}
+.tb.solid{background:var(--c);color:var(--bink)}
+.tb.quiet{border-color:var(--line);background:var(--card);font-size:17px;color:var(--mute)}
+.tb.warn{border-color:var(--warn);color:var(--warn)}
+.sess{margin-top:12px;border:2px solid var(--c);border-radius:16px;padding:10px 12px 12px;background:var(--s)}
+.sess-h{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:18px;font-weight:700;color:var(--c)}
+.sess-h span{font-size:15px;font-weight:600;color:var(--ink)}
+.sess-m{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;margin:6px 0 10px;font-size:16px}
+.sess-m b{font-size:24px;font-variant-numeric:tabular-nums}
+.adj{min-width:52px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:700;touch-action:manipulation}
+.sess .tap{margin-top:0;grid-template-columns:2fr 1fr}
+.leftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.lb{min-height:76px;border-radius:14px;border:1px solid var(--line);background:var(--bg);display:grid;place-content:center;text-align:center;touch-action:manipulation}
+.lb b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.lb small{font-size:13px;color:var(--mute)}
+.lb.all{border:2px solid var(--go)}
+.lsub{font-size:16px;margin:-4px 0 12px}
+#earSheet .ear-hint{display:block;font-size:15px;margin:0 0 8px}
+#earSheet .heard{font-size:15px;gap:4px;margin-top:10px}
+@media(max-width:600px){.sync{display:none}h1{white-space:nowrap;font-size:18px}.top .ghost{white-space:nowrap}.ear{flex:1}.tb{font-size:17px;min-height:58px;padding:2px}.sess-h{font-size:16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <h1>쌍둥이 기록</h1>
+    <button class="ear" id="ear" type="button" data-s="off" aria-live="polite" aria-label="듣기 상태 보기"><span class="dot"></span><b id="earState">아직 듣지 않아요</b></button>
     <span class="sync" id="sync">이 기기에 저장</span>
     <button class="ghost" id="cfgBtn" type="button">설정</button>
   </header>
+  <p class="voice-warn" id="voiceWarn" hidden></p>
+  <section class="start" id="startCard">
+    <div><b id="startTitle">'듣기 시작'을 눌러 주세요</b><span id="startHint">누르면 계속 들으면서 기록해요. 처음 한 번은 음성 모델(약 30MB)을 받아요. 아래 버튼으로 하는 기록은 지금도 돼요.</span></div>
+    <button class="primary" id="startBtn" type="button">듣기 시작</button>
+    <div class="bar" id="loadBar" hidden><i id="loadFill"></i></div>
+  </section>
   <div class="grid">
     <div>
-      <section class="ear" id="ear" data-s="off" aria-live="polite">
-        <div class="ear-head"><span class="dot"></span><b id="earState">아직 듣지 않아요</b><span class="ear-hint" id="earHint">'듣기 시작'을 누르면 계속 들어요. 처음 한 번은 음성 모델(약 30MB)을 받아요.</span></div>
-        <div class="bar" id="loadBar" hidden><i id="loadFill"></i></div>
-        <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
-        <p class="voice-warn" id="voiceWarn" hidden></p>
-        <ol class="heard" id="heard" aria-label="방금 들은 말"></ol>
-        <div class="act">
-          <button class="primary" id="startBtn" type="button">듣기 시작</button>
-          <button class="primary" id="talkBtn" type="button" hidden>호출어 없이 바로 말하기</button>
-          <button class="ghost" id="pauseBtn" type="button" hidden>잠시 멈춤</button>
-        </div>
-      </section>
       <section class="board" id="board" aria-label="아기별 현황"></section>
       <section class="say" aria-label="글로 기록">
         <label class="lbl" for="say">말 대신 적어서 기록</label>
@@ -154,7 +179,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
       <div class="seg filt" id="filt"><button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="a" data-name="a" aria-pressed="false">첫째</button><button type="button" data-f="b" data-name="b" aria-pressed="false">둘째</button></div>
       <div id="list"><p class="empty">기록을 불러오는 중…</p></div>
       <button class="ghost more" id="more" type="button" hidden>이전 기록 더 보기</button>
-      <p class="note">부르는 법: "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 "첫째 3시 10분부터 분유 120 중에 90 먹었어"처럼 말하세요. 이렇게 두 번에 나눠 말할 때 가장 잘 알아들어요. 호출한 다음 "방금 기록 뭐야"라고 하면 방금 기록을 읽어 주고, "방금 기록 수정해 줘"라고 하면 어떻게 고칠지 물어봐요. "방금 기록 지워 줘"는 방금 기록을 지우고, "되돌려 줘"는 방금 지우거나 고친 걸 되돌려요. "첫째 마지막 수유 언제야"라고 물으면 마지막 수유를 알려 줘요. <span id="aliasEx"></span> 기록을 누르면 고치거나 지울 수 있어요.</p>
+      <p class="note"><span id="modeEx"></span> 더 정확하게 하려면 "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 말하세요. "방금 기록 뭐야", "방금 기록 수정해 줘", "방금 기록 지워 줘", "되돌려 줘", "첫째 마지막 수유 언제야"도 알아들어요. 터치: 아기 칸의 소변·대변 버튼은 누르면 바로 기록돼요. 분유는 먹이기 시작할 때 누르고, 다 먹으면 '다 먹었어요'를 눌러 남긴 양을 고르면 돼요. <span id="aliasEx"></span> 기록을 누르면 고치거나 지울 수 있어요.</p>
     </section>
   </div>
 </div>
@@ -183,9 +208,31 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
   </form>
 </div>
 
+<div class="sheet" id="earSheet" hidden>
+  <div class="panel">
+    <div class="ph"><h3>듣기</h3><button type="button" class="ghost" id="earClose">닫기</button></div>
+    <p class="ear-hint" id="earHint"></p>
+    <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+    <ol class="heard" id="heard" aria-label="방금 들은 말"></ol>
+    <div class="act">
+      <button class="primary" id="talkBtn" type="button" hidden>눌러서 바로 말하기</button>
+      <button class="ghost" id="pauseBtn" type="button" hidden>잠시 멈춤</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="leftSheet" hidden>
+  <div class="panel">
+    <div class="ph"><h3 id="leftTitle">남긴 양</h3><button type="button" class="ghost" id="leftClose">닫기</button></div>
+    <p class="lsub" id="leftSub"></p>
+    <div class="leftgrid" id="leftGrid"></div>
+  </div>
+</div>
+
 <div class="sheet" id="cfgSheet" hidden>
   <form class="panel" id="cfgForm" novalidate>
     <div class="ph"><h3>설정</h3><button type="button" class="ghost" id="cClose">닫기</button></div>
+    <div class="f"><label for="cMode">듣는 방식</label><select id="cMode"><option value="auto">호출어 없이 계속 듣고 기록</option><option value="wake">호출어를 부른 뒤에만 기록</option></select></div>
     <div class="f"><label for="cWake">호출어 (여러 개면 쉼표로)</label><input type="text" id="cWake" maxlength="60" placeholder="기록"></div>
     <div class="two">
       <div class="f"><label for="cAck">기록하면</label><select id="cAck"><option value="voice">말로 대답</option><option value="chime">짧은 소리만</option><option value="off">소리 없이</option></select></div>
@@ -203,13 +250,17 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
       <div class="f"><label for="cAA">첫째 다른 호칭 (쉼표로)</label><input type="text" id="cAA" maxlength="60"></div>
       <div class="f"><label for="cBA">둘째 다른 호칭 (쉼표로)</label><input type="text" id="cBA" maxlength="60"></div>
     </div>
+    <div class="two">
+      <div class="f"><label for="cTA">첫째 분유 목표량 (ml)</label><input type="number" inputmode="numeric" min="10" max="400" step="5" id="cTA" placeholder="비우면 지난번 양"></div>
+      <div class="f"><label for="cTB">둘째 분유 목표량 (ml)</label><input type="number" inputmode="numeric" min="10" max="400" step="5" id="cTB" placeholder="비우면 지난번 양"></div>
+    </div>
     <div class="f"><label for="cTheme">화면</label><select id="cTheme"><option value="">기기 설정 따라가기</option><option value="dark">어둡게</option><option value="light">밝게</option></select></div>
     <div class="act"><button class="primary" type="submit">저장</button></div>
     <div class="ph" style="margin-top:18px"><h3>백업</h3></div>
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 3.1 · 말로 확인·수정·삭제</p>
+    <p class="hint" style="margin-top:14px">버전 4 · 호출어 없이 듣기 · 터치 기록</p>
   </form>
 </div>
 
@@ -503,6 +554,7 @@ const FEEDS = ['formula', 'pumped', 'breast'];
 const KEYS = ['id', 'baby', 'type', 'start', 'end', 'prepared', 'amount', 'left', 'right', 'pee', 'poo', 'temp', 'note', 'src', 'by', 'at'];
 const CFG_KEY = 'twinlog.kiosk.cfg';
 const DEF_ALIAS = { a: '', b: '' }; // 공개 주소에 올리므로 이름은 넣지 않고, 태블릿 설정에서 입력
+const tgt = x => { const n = +x; return x !== '' && x != null && Number.isFinite(n) && n >= 10 && n <= 400 ? Math.round(n / 5) * 5 : null; };
 const normCfg = v => {
   v = v || {};
   const n = v.names || {}, al = v.alias || {};
@@ -510,7 +562,8 @@ const normCfg = v => {
     names: { a: str(n.a) || '첫째', b: str(n.b) || '둘째' }, alias: { a: typeof al.a === 'string' ? str(al.a) : DEF_ALIAS.a, b: typeof al.b === 'string' ? str(al.b) : DEF_ALIAS.b },
     wake: str(v.wake) || '기록해 줘, 기록 시작, 기록', ack: ['voice', 'chime', 'off'].includes(v.ack) ? v.ack : 'voice',
     sens: [9, 12, 16].includes(+v.sens) ? +v.sens : 12, vol: num(+v.vol) != null && +v.vol >= 0.2 && +v.vol <= 1 ? +v.vol : 0.7,
-    theme: ['dark', 'light'].includes(v.theme) ? v.theme : '', engine: v.engine === 'device' ? 'device' : 'google'
+    theme: ['dark', 'light'].includes(v.theme) ? v.theme : '', engine: v.engine === 'device' ? 'device' : 'google',
+    mode: v.mode === 'wake' ? 'wake' : 'auto', target: { a: tgt(v.target && v.target.a), b: tgt(v.target && v.target.b) }
   };
 };
 let cfg = normCfg(null);
@@ -574,10 +627,11 @@ function makeEntry(r, k) {
 function describe(e) {
   const t = TYPES[e.type];
   if (e.type === 'formula' || e.type === 'pumped') {
-    if (e.amount != null && e.prepared != null && e.prepared !== e.amount) return t + ' ' + e.amount + 'ml (' + e.prepared + 'ml 중)';
-    if (e.amount != null) return t + ' ' + e.amount + 'ml';
-    if (e.prepared != null) return t + ' ' + e.prepared + 'ml 탐';
-    return t;
+    const d = e.end && e.end - e.start >= 6e4 ? ' · ' + dur((e.end - e.start) / 6e4) : '';
+    if (e.amount != null && e.prepared != null && e.prepared !== e.amount) return t + ' ' + e.amount + 'ml (' + e.prepared + 'ml 중)' + d;
+    if (e.amount != null) return t + ' ' + e.amount + 'ml' + d;
+    if (e.prepared != null) return t + ' ' + e.prepared + 'ml 탐' + d;
+    return t + d;
   }
   if (e.type === 'breast') {
     const p = [];
@@ -641,16 +695,26 @@ function stats(k, list, now) {
     asleep: sl && sl.end == null ? sl : null
   };
 }
+let boardHTML = '';
 function renderBoard(list) {
   const now = Date.now();
   const ago = t => now - t < 6e4 ? '방금' : dur((now - t) / 6e4);
-  $('#board').innerHTML = ['a', 'b'].map(k => {
-    const s = stats(k, list, now);
+  const html = ['a', 'b'].map(k => {
+    const s = stats(k, list, now), f = bottle[k];
+    const btn = (act, label, cls = '') => `<button class="tb${cls}" type="button" data-act="${act}" data-k="${k}">${label}</button>`;
+    const touch = f
+      ? `<div class="sess"><div class="sess-h">분유 먹는 중 <span>${now - f.start < 6e4 ? '방금 시작' : esc(hm(f.start)) + ' 시작 · ' + esc(dur((now - f.start) / 6e4)) + '째'}</span></div>
+        <div class="sess-m"><span>목표 <b>${f.target}ml</b></span><button class="adj" type="button" data-act="minus" data-k="${k}" aria-label="목표 10ml 줄이기">−10</button><button class="adj" type="button" data-act="plus" data-k="${k}" aria-label="목표 10ml 늘리기">+10</button></div>
+        <div class="tap">${btn('done', '다 먹었어요', ' solid')}${btn('cancel', cancelAsk[k] ? '정말 취소' : '취소', cancelAsk[k] ? ' quiet warn' : ' quiet')}</div></div>
+        <div class="tap two-up">${btn('pee', '소변')}${btn('poo', '대변')}</div>`
+      : `<div class="tap">${btn('feed', '분유')}${btn('pee', '소변')}${btn('poo', '대변')}</div>`;
     return `<article class="kid ${k}"><h2><i></i>${esc(nm(k))}${s.asleep ? `<span class="zz">자는 중 ${esc(ago(s.asleep.start))}</span>` : ''}</h2>
       <div class="big">${s.last ? esc(ago(s.last.start)) : '—'}</div>
       <p class="sub">${s.last ? '마지막 수유 후 · ' + esc(hm(s.last.start)) + ' ' + esc(describe(s.last)) : '수유 기록이 아직 없어요'}</p>
-      <dl class="stats"><div><dt>오늘 먹은 양</dt><dd>${s.ml}ml</dd></div><div><dt>오늘 수유</dt><dd>${s.feeds}회</dd></div><div><dt>소변</dt><dd>${s.pee}회</dd></div><div><dt>대변</dt><dd>${s.poo}회</dd></div></dl></article>`;
+      <dl class="stats"><div><dt>오늘 먹은 양</dt><dd>${s.ml}ml</dd></div><div><dt>오늘 수유</dt><dd>${s.feeds}회</dd></div><div><dt>소변</dt><dd>${s.pee}회</dd></div><div><dt>대변</dt><dd>${s.poo}회</dd></div></dl>${touch}</article>`;
   }).join('');
+  // 누르는 도중에 화면이 바뀌어 터치가 씹히지 않도록, 바뀐 게 있을 때만 다시 그린다
+  if (html !== boardHTML) { boardHTML = html; $('#board').innerHTML = html; }
 }
 function renderList(list) {
   const f = filter === 'all' ? list : list.filter(e => e.baby === filter);
@@ -662,7 +726,7 @@ function renderList(list) {
   $('#more').hidden = shown.length === keys.length;
   if (!loaded) { $('#list').innerHTML = '<p class="empty">기록을 불러오는 중…</p>'; return; }
   if (!shown.length) {
-    $('#list').innerHTML = `<p class="empty">${f.length ? '오늘과 어제 기록이 없어요.' : '아직 기록이 없어요. 듣기를 시작하고 호출어를 불러 첫 기록을 남겨 보세요.'}</p>`;
+    $('#list').innerHTML = `<p class="empty">${f.length ? '오늘과 어제 기록이 없어요.' : '아직 기록이 없어요. 말하거나 아기 칸의 버튼을 눌러 첫 기록을 남겨 보세요.'}</p>`;
     return;
   }
   $('#list').innerHTML = shown.map(d => {
@@ -688,6 +752,7 @@ function render() {
   renderBoard(list); renderList(list); renderPreview();
   document.querySelectorAll('[data-name]').forEach(el => { el.textContent = nm(el.dataset.name); });
   $('#wakeEx').textContent = cfg.wake.split(',')[0].trim() || '기록';
+  $('#modeEx').textContent = cfg.mode === 'auto' ? '말하기: 그냥 "첫째 분유 120 중에 90 먹었어"처럼 말하면 알아서 기록하고 말로 알려 줘요.' : '말하기: 호출어를 부른 뒤에 한 말만 기록해요.';
   const first = s => String(s || '').split(',')[0].trim();
   const fa = first(cfg.alias.a), fb = first(cfg.alias.b);
   $('#aliasEx').textContent = fa && fb ? `첫째·둘째 대신 ${fa}·${fb}처럼 이름으로 불러도 돼요.` : '설정에 아이 이름을 넣으면 이름으로 불러도 돼요.';
@@ -702,7 +767,7 @@ function toast(msg, undoable) {
   toastTimer = setTimeout(() => { $('#toast').hidden = true; }, undoable ? 10000 : 4000);
 }
 function commit(recs) {
-  const add = [], edit = [], said = [];
+  const add = [], edit = [], said = [], fed = [];
   for (const r of recs) {
     if (r.wake) {
       const at = r.end ?? Date.now();
@@ -712,10 +777,11 @@ function commit(recs) {
       continue;
     }
     const e = makeEntry(r, r.baby);
+    if (r.feedOf && bottle[r.feedOf]) { fed.push({ k: r.feedOf, s: bottle[r.feedOf] }); bottle[r.feedOf] = null; saveBottle(); }
     add.push(e); store.put(e);
     said.push(sayEntry(e, r.timed));
   }
-  lastAct = { add, edit };
+  lastAct = { add, edit, feed: fed };
   markLast([...add, ...edit.map(x => x.after)]);
   return said;
 }
@@ -745,6 +811,7 @@ function undo() {
   for (const e of a.add || []) store.drop(e);
   for (const x of a.edit || []) { if (ymd(x.before.start) !== ymd(x.after.start)) store.drop(x.after); store.put(x.before); }
   for (const e of a.del || []) store.put(e);
+  if (a.feed && a.feed.length) { for (const x of a.feed) bottle[x.k] = x.s; saveBottle(); render(); }
   return true;
 }
 function onInput() { draft = say.value.trim() ? P.parse(say.value, { cfg }) : []; renderPreview(); }
@@ -835,7 +902,7 @@ function setEar(s, title, hint) {
   const T = {
     off: ['아직 듣지 않아요', "'듣기 시작'을 누르면 계속 들어요."],
     loading: ['음성 모델 준비 중', '처음 한 번만 약 30MB를 받아요. 받는 동안에도 듣고 있어요.'],
-    listen: ['듣는 중', `"${wake}"라고 부르고 '띵' 소리가 나면 말하세요. 예) 첫째 분유 120 중에 90 먹었어`],
+    listen: ['듣는 중', cfg.mode === 'auto' ? '그냥 말하면 알아서 기록해요. 예) 첫째 분유 120 중에 90 먹었어' : `"${wake}"라고 부르고 '띵' 소리가 나면 말하세요. 예) 첫째 분유 120 중에 90 먹었어`],
     speech: ['듣고 있어요…', '말이 끝나면 알아들을게요.'],
     busy: ['알아듣는 중…', ''],
     armed: ['말씀하세요', '8초 안에 기록할 내용을 말해 주세요.'],
@@ -862,7 +929,7 @@ function idleState() {
 }
 function heard(text, tag) {
   ear.heard.unshift({ t: Date.now(), text, tag });
-  ear.heard = ear.heard.slice(0, 3);
+  ear.heard = ear.heard.slice(0, 8);
   $('#heard').innerHTML = ear.heard.map(h => `<li>${esc(hm(h.t))} · ${h.tag ? `<b>${esc(h.tag)}</b> ` : ''}${esc(h.text)}</li>`).join('');
 }
 
@@ -876,9 +943,10 @@ function startWorker() {
       const v = Object.values(ear.files), L = v.reduce((s, x) => s + x[0], 0), T = v.reduce((s, x) => s + x[1], 0);
       if (T) { $('#loadBar').hidden = false; $('#loadFill').style.width = Math.min(100, L / T * 100).toFixed(1) + '%'; if (!ear.ready) setEar('loading', '음성 모델 준비 중 ' + Math.floor(L / T * 100) + '%'); }
     } else if (m.type === 'ready') {
-      ear.ready = true; $('#loadBar').hidden = true; idleState(); pump();
+      ear.ready = true; $('#loadBar').hidden = true; if (ear.on) $('#startCard').hidden = true; idleState(); pump();
     } else if (m.type === 'fail') {
       ear.failed = true; setEar('error', '음성 모델을 받지 못했어요', '인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요. (' + m.msg.slice(0, 80) + ')');
+      $('#startCard').hidden = false; $('#startTitle').textContent = '음성 모델을 받지 못했어요'; $('#startHint').textContent = '인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요. 아래 버튼으로 하는 기록은 그대로 돼요.';
     } else if (m.type === 'text') {
       ear.busy = false;
       onHeard(m.text, m.t0);
@@ -1183,7 +1251,7 @@ function gotText(kind, texts) {
   const cands = texts.map(t => { if (intentOf(t)) return t; const w = wakeSplit(t, true); return w.hit && w.rest ? w.rest : t; });
   const pick = cands.find(goodCmd) || cands[0];
   heard(pick, '기록');
-  command(pick, 'google');
+  command(pick, kind === 'auto' ? 'auto' : 'google');
 }
 function listenForCommand() {
   if (useGoogle()) { tone([880]); setTimeout(() => { if (!gListen('command')) armDevice(); }, 300); return; }
@@ -1205,7 +1273,7 @@ function onHeard(raw, t0) {
   let w = wakeSplit(text);
   if (!w.hit && w.loose && (strong(w.rest) || (!w.rest && text.replace(/[^가-힣]/g, '').length <= 4))) w = { hit: true, rest: w.rest };
   if (t0 < ear.armedUntil) { ear.armedUntil = 0; heard(text, '기록'); return command(w.hit ? w.rest : text); }
-  if (!w.hit) { heard(text); return idleState(); }
+  if (!w.hit) { if (cfg.mode === 'auto') return autoHeard(text); heard(text); return idleState(); }
   heard(text, '호출');
   if (w.rest.replace(/\s/g, '').length < 2) return listenForCommand();
   command(w.rest, 'device');
@@ -1218,12 +1286,13 @@ function command(c, from) {
   if (it === 'edit') return voiceEdit(c);
   if (it === 'check') return voiceCheck(c);
   if (/언제|마지막|몇\s*시간|얼마나/.test(c) && !/\d/.test(P.norm(c).replace(/첫째|둘째/g, ''))) return answer(c);
-  const recs = P.parse(c, { cfg });
+  const recs = withBottle(c, P.parse(c, { cfg }));
   // "둘째"처럼 이름만 들리면 메모로 남기지 않고 다시 묻는다
   if (!recs.length || recs.every(r => r.type === 'memo' && (!r.baby || !hasWords(c)))) {
     if (from === 'device' && useGoogle()) { reply('다시 말해 주세요', false, () => { if (!gListen('command')) idleState(); }); return; }
     reply('잘 못 들었어요. 다시 말해 주세요', false); return idleState();
   }
+  if (from === 'auto' && recs.every(r => r.baby) && dupOf(recs)) { reply('이미 기록했어요', true); return idleState(); }
   if (recs.some(r => !r.baby)) {
     ear.pending = recs; ear.pendingUntil = Date.now() + 20000;
     setEar('ask');
@@ -1255,6 +1324,122 @@ function answer(c) {
   toast(lines.join(' / '));
   reply(lines.join('. '), true);
   idleState();
+}
+
+/* ---------- 호출어 없이 듣기: 누가 무엇을 했다는 말만 골라 기록 ---------- */
+const PAST = /었|았|였|했|쌌|잤|깼|눴|봤|마셨|끝났|끝냈|완료|다\s*먹|남겼|소변|대변|응가|똥|오줌/;
+const NOT_DONE = /[?？]|먹일|먹이자|먹여야|먹을|갈아야|갈자|재워야|재울|씻길|씻겨야|타\s*(?:줘|와|올게|놓을게)|줄까|할까|볼까|먹을까|됐나|했나|했니|했냐|먹었나|먹었니|먹었냐|해야|하자|할게|할께|줄게|줄께|할래|려고|겠다|겠어|겠네|거야|건가|건지|는지|었나|았나|봐야|(?:까|니|냐|지|죠|래|자|줘|주세요|줄래)\s*[.!]?\s*$/;
+let autoAsk = 0, autoRetry = 0;
+function dupOf(recs) {
+  const now = Date.now(), list = all();
+  return recs.every(r => !r.wake && list.some(e => e.baby === r.baby && e.type === r.type && now - (e.at || 0) < 120000 &&
+    (e.amount ?? null) === (r.amount ?? null) && !!e.pee === !!r.pee && !!e.poo === !!r.poo && (e.temp ?? null) === (r.temp ?? null)));
+}
+function autoHeard(text) {
+  const n = P.norm(text);
+  if (intentOf(text)) {
+    if (/기록|방금/.test(n)) { heard(text, '명령'); return command(text, 'auto'); }
+    heard(text); return idleState();
+  }
+  if (NOT_DONE.test(n)) { heard(text); return idleState(); }
+  const recs = withBottle(text, P.parse(text, { cfg }));
+  const odd = v => v != null && (v < 10 || v > 400);
+  const ok = recs.length > 0 && recs.every(r => r.type !== 'memo' && !((r.type === 'formula' || r.type === 'pumped') && (odd(r.amount) || odd(r.prepared))));
+  const sure = /\d/.test(n) || PAST.test(n) || recs.some(r => r.feedOf);
+  if (ok && sure) {
+    if (recs.some(r => !r.baby)) {
+      if (Date.now() - autoAsk < 60000) { heard(text); return idleState(); }
+      autoAsk = Date.now(); heard(text, '기록'); return command(text, 'auto');
+    }
+    if (dupOf(recs)) { heard(text, '이미 기록'); reply('이미 기록했어요', true); return idleState(); }
+    heard(text, '기록'); return finish(recs);
+  }
+  // 아기 얘기 같은데 제대로 못 알아들었으면 구글로 한 번 더 듣는다 (30초에 한 번까지)
+  if (sure && (kidsIn(text).length || typeWord(n)) && useGoogle() && Date.now() - autoRetry > 30000) {
+    autoRetry = Date.now(); heard(text, '다시');
+    reply('다시 한 번 말해 주세요', false, () => { if (!gListen('auto')) idleState(); });
+    return;
+  }
+  heard(text); idleState();
+}
+
+/* ---------- 터치 기록: 소변·대변은 바로, 분유는 시작과 끝 ---------- */
+const BOTTLE_KEY = 'twinlog.kiosk.bottle';
+const bottle = { a: null, b: null }, cancelAsk = { a: 0, b: 0 }, lastTap = {};
+try { const v = JSON.parse(localStorage.getItem(BOTTLE_KEY) || 'null'); for (const k of ['a', 'b']) { const b = v && v[k]; if (b && num(b.start) != null && num(b.target) != null && Date.now() - b.start < 12 * 36e5) bottle[k] = { start: +b.start, target: +b.target }; } } catch (_) {}
+const saveBottle = () => { try { localStorage.setItem(BOTTLE_KEY, JSON.stringify(bottle)); } catch (_) {} };
+function bottleTarget(k) {
+  if (cfg.target[k]) return cfg.target[k];
+  const last = all().find(e => e.baby === k && (e.type === 'formula' || e.type === 'pumped') && (e.prepared || e.amount));
+  return last ? Math.max(10, Math.round((last.prepared || last.amount) / 5) * 5) : 80;
+}
+function announce(es) { const s = es.map(e => sayEntry(e, false)).join(', '); toast(s + ' 저장했어요', true); reply(s + ', 기록했어요', true); }
+function bottleStart(k) {
+  bottle[k] = { start: Date.now(), target: bottleTarget(k) }; saveBottle(); render();
+  toast(nm(k) + ' 분유 시작 · 목표 ' + bottle[k].target + 'ml');
+  reply(nm(k) + ' 분유 시작, 목표 ' + bottle[k].target + '미리', true);
+}
+function bottleAdj(k, d) { const b = bottle[k]; if (!b) return; b.target = Math.min(400, Math.max(10, b.target + d)); saveBottle(); render(); }
+function bottleCancel(k) {
+  if (!bottle[k]) return;
+  if (Date.now() - cancelAsk[k] > 4000) {
+    cancelAsk[k] = Date.now(); render();
+    setTimeout(() => { if (cancelAsk[k] && Date.now() - cancelAsk[k] >= 4000) { cancelAsk[k] = 0; render(); } }, 4100);
+    return;
+  }
+  cancelAsk[k] = 0;
+  const s = bottle[k]; bottle[k] = null; saveBottle(); render();
+  lastAct = { feed: [{ k, s }] };
+  toast(nm(k) + ' 분유를 취소했어요', true);
+}
+let leftKid = null;
+function bottleDone(k) {
+  const b = bottle[k]; if (!b) return;
+  leftKid = k;
+  $('#leftTitle').textContent = nm(k) + ' 분유 · 남긴 양을 골라 주세요';
+  $('#leftSub').textContent = hm(b.start) + ' 시작 · 목표 ' + b.target + 'ml';
+  const opts = []; for (let l = 0; l <= b.target; l += 5) opts.push(l);
+  $('#leftGrid').innerHTML = opts.map(l => `<button class="lb${l ? '' : ' all'}" type="button" data-left="${l}"><b>${l ? l + 'ml' : '다 먹음'}</b><small>${l ? '남김 · ' + (b.target - l) + 'ml 먹음' : b.target + 'ml 먹음'}</small></button>`).join('');
+  $('#toast').hidden = true;
+  $('#leftSheet').hidden = false;
+}
+function bottleFinish(k, left) {
+  const b = bottle[k]; if (!b) return;
+  const e = makeEntry({ type: 'formula', start: b.start, end: Date.now(), prepared: b.target, amount: Math.max(0, b.target - left), src: '터치' }, k);
+  bottle[k] = null; saveBottle();
+  store.put(e);
+  lastAct = { add: [e], feed: [{ k, s: b }] }; markLast([e]);
+  announce([e]);
+}
+function touchDiaper(k, kind) {
+  const now = Date.now(), lt = lastTap[k];
+  if (lt && lt.kind === kind && now - lt.t < 8000) { toast('방금 기록했어요'); return; }
+  const prev = lt && now - lt.t < 120000 ? all().find(e => e.id === lt.id) : null;
+  if (prev && prev.type === 'diaper' && !prev[kind]) {   // 2분 안에 소변·대변을 같이 누르면 기저귀 한 번으로 합친다
+    const after = { ...prev, [kind]: true };
+    store.put(after); lastAct = { edit: [{ before: prev, after }] }; markLast([after]);
+    lastTap[k] = { id: after.id, t: now, kind };
+    return announce([after]);
+  }
+  const e = makeEntry({ type: 'diaper', start: now, pee: kind === 'pee', poo: kind === 'poo', src: '터치' }, k);
+  store.put(e); lastAct = { add: [e] }; markLast([e]);
+  lastTap[k] = { id: e.id, t: now, kind };
+  announce([e]);
+}
+// 분유를 먹이는 중에 "다 먹었어", "20 남겼어", "90 먹었어"라고 말하면 그 분유를 마무리한다
+function withBottle(text, recs) {
+  const active = ['a', 'b'].filter(k => bottle[k]);
+  if (!active.length) return recs;
+  const n = P.norm(text);
+  const ate = /다\s*먹|다\s*마셨|원샷|완분|완식|남김\s*없이|전부\s*먹/.test(n);
+  const lm = n.match(/(\d+)\s*(?:ml|미리|밀리)?\s*(?:정도|쯤)?\s*(?:남겼|남김|남았|남기고|남긴)/);
+  return recs.map(r => {
+    const k = r.baby || (active.length === 1 ? active[0] : null);
+    if (!k || !bottle[k] || !(r.type === 'formula' || (r.type === 'memo' && (ate || lm)))) return r;
+    const b = bottle[k], prep = r.prepared ?? b.target;
+    const amount = lm ? Math.max(0, prep - +lm[1]) : r.amount != null ? r.amount : prep;
+    return { ...r, baby: k, type: 'formula', prepared: prep, amount, start: r.timed ? r.start : b.start, end: r.timed ? r.end : Date.now(), feedOf: k };
+  });
 }
 
 /* ---------- 말로 확인·수정·삭제·되돌리기 ---------- */
@@ -1475,12 +1660,14 @@ async function startEar() {
     if (ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {});
     if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
   } catch (_) {}
-  if (!window.isSecureContext || !navigator.mediaDevices) { setEar('error', '마이크를 쓸 수 없는 주소예요', 'https:// 주소로 열어야 마이크를 쓸 수 있어요.'); btn.disabled = false; return; }
+  if (!window.isSecureContext || !navigator.mediaDevices) { setEar('error', '마이크를 쓸 수 없는 주소예요', 'https:// 주소로 열어야 마이크를 쓸 수 있어요.'); $('#startHint').textContent = 'https:// 주소로 열어야 마이크를 쓸 수 있어요.'; btn.disabled = false; return; }
   startWorker();
   try { await openMic(); }
-  catch (err) { setEar('error', '마이크를 쓸 수 없어요', '크롬에서 이 사이트의 마이크를 허용해 주세요. (' + (err && err.name || '') + ')'); btn.disabled = false; return; }
+  catch (err) { setEar('error', '마이크를 쓸 수 없어요', '크롬에서 이 사이트의 마이크를 허용해 주세요. (' + (err && err.name || '') + ')'); $('#startHint').textContent = '크롬에서 이 사이트의 마이크를 허용해 주세요.'; btn.disabled = false; return; }
   ear.on = true; ear.paused = false;
   btn.hidden = true; $('#talkBtn').hidden = false; $('#pauseBtn').hidden = false; $('#pauseBtn').textContent = '잠시 멈춤';
+  if (ear.ready) $('#startCard').hidden = true;
+  else { $('#startTitle').textContent = '음성 모델 준비 중…'; $('#startHint').textContent = '처음 한 번만 약 30MB를 받아요. 그동안에도 아래 버튼으로 기록할 수 있어요.'; }
   keepAwake(); idleState();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
 }
@@ -1550,6 +1737,22 @@ $('#fDel').addEventListener('click', () => {
 });
 $('#toastUndo').addEventListener('click', () => { if (undo()) toast('되돌렸어요'); });
 $('#startBtn').addEventListener('click', startEar);
+$('#ear').addEventListener('click', () => { $('#earSheet').hidden = false; });
+$('#earClose').addEventListener('click', () => { $('#earSheet').hidden = true; });
+$('#earSheet').addEventListener('click', ev => { if (ev.target.id === 'earSheet') $('#earSheet').hidden = true; });
+$('#board').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const k = b.dataset.k, act = b.dataset.act;
+  if (act === 'feed') return bottleStart(k);
+  if (act === 'pee' || act === 'poo') return touchDiaper(k, act);
+  if (act === 'plus' || act === 'minus') return bottleAdj(k, act === 'plus' ? 10 : -10);
+  if (act === 'done') return bottleDone(k);
+  if (act === 'cancel') return bottleCancel(k);
+});
+const closeLeft = () => { leftKid = null; $('#leftSheet').hidden = true; };
+$('#leftGrid').addEventListener('click', ev => { const b = ev.target.closest('[data-left]'); if (!b || !leftKid) return; const k = leftKid; closeLeft(); bottleFinish(k, +b.dataset.left); });
+$('#leftClose').addEventListener('click', closeLeft);
+$('#leftSheet').addEventListener('click', ev => { if (ev.target.id === 'leftSheet') closeLeft(); });
 $('#talkBtn').addEventListener('click', () => {
   if (ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {});
   ear.paused = false; $('#pauseBtn').textContent = '잠시 멈춤';
@@ -1568,6 +1771,7 @@ $('#cfgBtn').addEventListener('click', () => {
   $('#cWake').value = cfg.wake; $('#cAck').value = cfg.ack; $('#cSens').value = String(cfg.sens); $('#cVol').value = String(cfg.vol);
   $('#cA').value = cfg.names.a === '첫째' ? '' : cfg.names.a; $('#cB').value = cfg.names.b === '둘째' ? '' : cfg.names.b;
   $('#cAA').value = cfg.alias.a; $('#cBA').value = cfg.alias.b; $('#cTheme').value = cfg.theme; $('#cEngine').value = cfg.engine;
+  $('#cMode').value = cfg.mode; $('#cTA').value = cfg.target.a ?? ''; $('#cTB').value = cfg.target.b ?? '';
   $('#ttsInfo').textContent = tts.ok === false ? '최근에 말로 대답하지 못했어요 (' + tts.err + '). 아래 버튼으로 확인해 보세요.' : '말로 하는 대답이 안 들리면 눌러 보세요.';
   $('#cfgSheet').hidden = false;
 });
@@ -1591,7 +1795,8 @@ $('#cfgSheet').addEventListener('click', ev => { if (ev.target.id === 'cfgSheet'
 $('#cfgForm').addEventListener('submit', ev => {
   ev.preventDefault();
   cfg = normCfg({ names: { a: $('#cA').value.trim(), b: $('#cB').value.trim() }, alias: { a: $('#cAA').value.trim(), b: $('#cBA').value.trim() },
-    wake: $('#cWake').value.trim(), ack: $('#cAck').value, sens: +$('#cSens').value, vol: +$('#cVol').value, theme: $('#cTheme').value, engine: $('#cEngine').value });
+    wake: $('#cWake').value.trim(), ack: $('#cAck').value, sens: +$('#cSens').value, vol: +$('#cVol').value, theme: $('#cTheme').value, engine: $('#cEngine').value,
+    mode: $('#cMode').value, target: { a: $('#cTA').value, b: $('#cTB').value } });
   try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
   applyTheme(); $('#cfgSheet').hidden = true; render(); onInput(); idleState();
   toast('설정을 저장했어요');
@@ -1619,7 +1824,7 @@ $('#csv').addEventListener('click', () => {
   const rows = all().reverse().map(e => [ymd(e.start), hm(e.start), nm(e.baby), TYPES[e.type], e.prepared, e.amount, e.left, e.right, e.type === 'diaper' ? [e.pee && '소변', e.poo && '대변'].filter(Boolean).join('+') : '', e.end ? hm(e.end) : '', e.temp, e.note].map(q).join(','));
   download('쌍둥이기록-' + ymd(Date.now()) + '.csv', '﻿' + ['날짜,시각,아기,종류,탄 양(ml),먹은 양(ml),왼쪽(분),오른쪽(분),기저귀,끝난 시각,체온,메모', ...rows].join('\r\n'), 'text/csv');
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeSheet(); $('#cfgSheet').hidden = true; } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeSheet(); $('#cfgSheet').hidden = true; $('#earSheet').hidden = true; closeLeft(); } });
 document.addEventListener('pointerdown', () => { if (ear.on && ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {}); ensureMic(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
@@ -1635,7 +1840,7 @@ setInterval(() => {
 }, 5000);
 if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = voicesChanged; setInterval(voicesChanged, 30000); }
 
-if (/[?&]debug\b/.test(location.search)) window.__tw = { onHeard, command, all, intentOf, splitEdit, planEdit, recent, tts, ear };
+if (/[?&]debug\b/.test(location.search)) window.__tw = { onHeard, command, all, intentOf, splitEdit, planEdit, recent, tts, ear, autoHeard, bottle, get cfg() { return cfg; } };
 
 /* ---------- start ---------- */
 render();
