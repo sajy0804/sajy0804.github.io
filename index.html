@@ -46,6 +46,7 @@ h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
 .ear-head b{font-size:20px;line-height:1.2}
 .ear[data-s=armed] .ear-head b,.ear[data-s=ask] .ear-head b{color:var(--wait)}
 .ear-hint{font-size:14px;color:var(--mute);flex-basis:100%}
+.voice-warn{margin:0;font-size:14px;line-height:1.5;color:var(--warn);border-left:3px solid var(--warn);padding:2px 0 2px 10px}
 .meter{height:6px;border-radius:999px;background:var(--line);margin:10px 0 8px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--go);border-radius:inherit;transition:width .12s linear}
 .heard{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);display:grid;gap:2px}
@@ -130,6 +131,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
         <div class="ear-head"><span class="dot"></span><b id="earState">아직 듣지 않아요</b><span class="ear-hint" id="earHint">'듣기 시작'을 누르면 계속 들어요. 처음 한 번은 음성 모델(약 30MB)을 받아요.</span></div>
         <div class="bar" id="loadBar" hidden><i id="loadFill"></i></div>
         <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+        <p class="voice-warn" id="voiceWarn" hidden></p>
         <ol class="heard" id="heard" aria-label="방금 들은 말"></ol>
         <div class="act">
           <button class="primary" id="startBtn" type="button">듣기 시작</button>
@@ -207,7 +209,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 3 · 말로 확인·수정·삭제</p>
+    <p class="hint" style="margin-top:14px">버전 3.1 · 말로 확인·수정·삭제</p>
   </form>
 </div>
 
@@ -1076,9 +1078,20 @@ function speak(text, vol, h = {}) {
     if (busy) { try { speechSynthesis.cancel(); } catch (_) {} setTimeout(go, 150); } else go();
   }, hadMic ? 300 : 60);
 }
+// 갤럭시(One UI 7부터)는 크롬 같은 다른 앱에 삼성 목소리를 주지 않고 구글 목소리만 준다
+const KO_HELP = '태블릿 설정 → 일반 → 글자 읽어주기에서 기본 엔진을 "Google 음성 인식 및 합성"으로 고르고, 옆 톱니바퀴 → 음성 데이터 설치에서 한국어를 받아 주세요. 그다음 크롬을 완전히 닫았다가 다시 열어 주세요.';
+function voiceHelp() {
+  return koVoice() ? '말로 대답하지 못했어요 (' + tts.err + '). 설정의 "대답 소리 들어 보기"로 확인해 주세요.'
+    : '말로 대답하려면 태블릿에 한국어 목소리가 있어야 해요. ' + KO_HELP;
+}
 function warnTts() {
+  const w = $('#voiceWarn'); w.textContent = voiceHelp(); w.hidden = false;
   if (tts.warned) return; tts.warned = true;
-  toast('말로 대답하지 못했어요 (' + tts.err + '). 설정의 "대답 소리 들어 보기"로 확인해 주세요');
+  toast(koVoice() ? '말로 대답하지 못했어요 (' + tts.err + ')' : '한국어 목소리가 없어서 말로 대답하지 못했어요');
+}
+function voicesChanged() {
+  try { speechSynthesis.getVoices(); } catch (_) { return; }
+  if (koVoice() && !$('#voiceWarn').hidden) { $('#voiceWarn').hidden = true; tts.ok = null; toast('한국어 목소리를 찾았어요. 이제 말로 대답할게요'); }
 }
 function reply(text, ok, after) {
   let done = false;
@@ -1567,7 +1580,8 @@ $('#ttsTest').addEventListener('click', () => {
     start: v => { info.textContent = '말하는 중이에요 (목소리: ' + (v ? v.name : '기본') + ')'; },
     done: ok => {
       info.textContent = ok ? '다 말했어요. 소리가 안 들렸다면 태블릿의 미디어 음량을 올려 주세요.'
-        : '말소리를 내지 못했어요 (' + tts.err + ')' + (v0 ? '' : ', 한국어 목소리를 찾지 못했어요') + '. 태블릿 설정에서 "텍스트 음성 변환"을 검색해 한국어로 맞춰 주세요.';
+        : '말소리를 내지 못했어요 (' + tts.err + ').' + (v0 || koVoice() ? ' 태블릿의 미디어 음량과 크롬을 다시 연 뒤에도 그러면 알려 주세요.' : ' 한국어 목소리가 없어요. ' + KO_HELP);
+      if (ok) { $('#voiceWarn').hidden = true; } else warnTts();
       idleState(); setTimeout(ensureMic, 100);
     }
   });
@@ -1619,7 +1633,7 @@ setInterval(() => {
   if (ear.ctx && ear.ctx.state !== 'running') { ear.ctx.resume().catch(() => {}); setEar('error', '소리를 들을 수 없어요', '화면을 한 번 눌러 주세요.'); }
   else reopen();
 }, 5000);
-if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = voicesChanged; setInterval(voicesChanged, 30000); }
 
 if (/[?&]debug\b/.test(location.search)) window.__tw = { onHeard, command, all, intentOf, splitEdit, planEdit, recent, tts, ear };
 
