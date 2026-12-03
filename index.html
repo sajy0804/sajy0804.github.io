@@ -152,7 +152,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
       <div class="seg filt" id="filt"><button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="a" data-name="a" aria-pressed="false">첫째</button><button type="button" data-f="b" data-name="b" aria-pressed="false">둘째</button></div>
       <div id="list"><p class="empty">기록을 불러오는 중…</p></div>
       <button class="ghost more" id="more" type="button" hidden>이전 기록 더 보기</button>
-      <p class="note">부르는 법: "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 "첫째 3시 10분부터 분유 120 중에 90 먹었어"처럼 말하세요. 이렇게 두 번에 나눠 말할 때 가장 잘 알아들어요. "기록 취소"는 방금 기록을 지우고, "기록해 줘, 첫째 마지막 수유 언제야"는 마지막 수유를 알려 줘요. <span id="aliasEx"></span> 기록을 누르면 고치거나 지울 수 있어요.</p>
+      <p class="note">부르는 법: "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 "첫째 3시 10분부터 분유 120 중에 90 먹었어"처럼 말하세요. 이렇게 두 번에 나눠 말할 때 가장 잘 알아들어요. 호출한 다음 "방금 기록 뭐야"라고 하면 방금 기록을 읽어 주고, "방금 기록 수정해 줘"라고 하면 어떻게 고칠지 물어봐요. "방금 기록 지워 줘"는 방금 기록을 지우고, "되돌려 줘"는 방금 지우거나 고친 걸 되돌려요. "첫째 마지막 수유 언제야"라고 물으면 마지막 수유를 알려 줘요. <span id="aliasEx"></span> 기록을 누르면 고치거나 지울 수 있어요.</p>
     </section>
   </div>
 </div>
@@ -191,6 +191,8 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     </div>
     <div class="f"><label for="cEngine">기록 내용 알아듣기</label><select id="cEngine"><option value="google">구글 음성 인식 (더 정확, 인터넷 필요)</option><option value="device">태블릿 안에서만 (소리가 밖으로 안 나감)</option></select></div>
     <div class="f"><label for="cVol">대답 소리 크기</label><input type="range" id="cVol" min="0.2" max="1" step="0.1"></div>
+    <div class="act" style="margin-top:0"><button class="ghost" type="button" id="ttsTest">대답 소리 들어 보기</button></div>
+    <p class="hint" id="ttsInfo" style="margin:0 0 8px">말로 하는 대답이 안 들리면 눌러 보세요.</p>
     <div class="two">
       <div class="f"><label for="cA">첫째 이름</label><input type="text" id="cA" maxlength="20" placeholder="첫째"></div>
       <div class="f"><label for="cB">둘째 이름</label><input type="text" id="cB" maxlength="20" placeholder="둘째"></div>
@@ -205,6 +207,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
+    <p class="hint" style="margin-top:14px">버전 3 · 말로 확인·수정·삭제</p>
   </form>
 </div>
 
@@ -249,7 +252,7 @@ const P = (() => {
     t = t.replace(/(열두|열한|아홉|여덟|일곱|여섯|다섯|열|네|세|두|한)\s*(시간|시)(?!작)/g, (m, w, u) => NATIVE[w] + u);
     t = t.replace(/(^|\s)([영공일이삼사오육륙칠팔구십백천]+)(?=\s*(?:ml|분(?!유)|시간|시(?!작)|도|중|에서|씩|먹|남|타|탔|만들|준비))/g,
       (m, sp, w) => { const n = sino(w); return n == null ? m : sp + n; });
-    t = t.replace(/(^|\s)([일이삼사오육칠팔구]?[십백천][일이삼사오육칠팔구십백]*)(?=[을를은는가도만씩]?(?:\s|$))/g,
+    t = t.replace(/(^|\s)([일이삼사오육칠팔구]?[십백천][일이삼사오육칠팔구십백]*)(?=(?:[을를은는가도만씩]|으로|로|이야|이요|이에요|예요)?(?:\s|$))/g,
       (m, sp, w) => { const n = sino(w); return n == null ? m : sp + n; });
     t = t.replace(/(\d)\s*(?:점|쩜)\s*(\d)/g, '$1.$2');
     return t;
@@ -589,6 +592,37 @@ function describe(e) {
 }
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
 const spoken = e => describe(e).replace(/ml/g, '미리').replace(/[()]/g, ' ').replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
+// 말로 읽어 줄 때: "첫째 오후 3시 10분 분유 120미리 중에 90미리"
+const ro = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };
+const timedSay = e => !!e && e.start != null && Math.abs(e.start - (e.at || e.start)) > 12e4;
+function sayEntry(e, withTime) {
+  return (nm(e.baby) + ' ' + (withTime ? hmSay(e.start) + ' ' : '') + sayWhat(e)).replace(/\s+/g, ' ').trim();
+}
+function sayWhat(e) {
+  const t = TYPES[e.type];
+  let w = t;
+  if (e.type === 'formula' || e.type === 'pumped') {
+    if (e.amount != null && e.prepared != null && e.prepared !== e.amount) w = `${t} ${e.prepared}미리 중에 ${e.amount}미리`;
+    else if (e.amount != null) w = `${t} ${e.amount}미리`;
+    else if (e.prepared != null) w = `${t} ${e.prepared}미리 탐`;
+  } else if (e.type === 'breast') {
+    const p = [];
+    if (e.left) p.push('왼쪽 ' + e.left + '분');
+    if (e.right) p.push('오른쪽 ' + e.right + '분');
+    if (!p.length && e.end) p.push(dur((e.end - e.start) / 6e4));
+    w = t + (p.length ? ' ' + p.join(' ') : '');
+  } else if (e.type === 'diaper') w = '기저귀 ' + (e.pee && e.poo ? '소변이랑 대변' : e.poo ? '대변' : e.pee ? '소변' : '교체');
+  else if (e.type === 'sleep') w = e.end ? '수면 ' + dur((e.end - e.start) / 6e4) : '수면 시작';
+  else if (e.type === 'temp') w = '체온' + (e.temp != null ? ' ' + e.temp + '도' : '');
+  else if (e.type === 'memo') {
+    let n = String(e.note || '');
+    for (const k of ['a', 'b']) n = n.replace(new RegExp(kidWords(k).join('|'), 'g'), ' ');
+    n = n.replace(/\s+/g, ' ').trim().slice(0, 30);
+    w = (n ? n + ' ' : '') + '메모';
+  }
+  return w.replace(/\s+/g, ' ').trim();
+}
+const sayList = es => es.map(e => sayEntry(e, timedSay(e))).join(', ');
 
 /* ---------- rendering ---------- */
 function stats(k, list, now) {
@@ -677,10 +711,30 @@ function commit(recs) {
     }
     const e = makeEntry(r, r.baby);
     add.push(e); store.put(e);
-    said.push(nm(e.baby) + ' ' + (r.timed ? hmSay(e.start) + ' ' : '') + spoken(e));
+    said.push(sayEntry(e, r.timed));
   }
   lastAct = { add, edit };
+  markLast([...add, ...edit.map(x => x.after)]);
   return said;
+}
+/* "방금 기록" = 마지막으로 기록하거나 고친 것 (12시간 안) */
+const LAST_KEY = 'twinlog.kiosk.last';
+let lastIds = null;
+try { const v = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); if (v && Array.isArray(v.ids) && typeof v.t === 'number') lastIds = v; } catch (_) {}
+function markLast(es) {
+  lastIds = es && es.length ? { ids: es.map(e => e.id), t: Date.now() } : null;
+  try { if (lastIds) localStorage.setItem(LAST_KEY, JSON.stringify(lastIds)); else localStorage.removeItem(LAST_KEY); } catch (_) {}
+}
+function recent(kid) {
+  const list = all(), now = Date.now(), H = 12 * 36e5;
+  let es = [];
+  if (lastIds && now - lastIds.t < H) es = lastIds.ids.map(id => list.find(e => e.id === id)).filter(Boolean);
+  if (kid) es = es.filter(e => e.baby === kid);
+  if (es.length) return es;
+  const pool = list.filter(e => (!kid || e.baby === kid) && now - (e.at || e.start) < H);
+  if (!pool.length) return [];
+  const top = pool.reduce((m, e) => ((e.at || 0) > (m.at || 0) ? e : m));
+  return pool.filter(e => Math.abs((e.at || 0) - (top.at || 0)) < 3000);
 }
 function undo() {
   const a = lastAct; lastAct = null;
@@ -768,7 +822,7 @@ self.onmessage = async ({ data: m }) => {
 const TAP_SRC = `class Tap extends AudioWorkletProcessor { process(inputs) { const ch = inputs[0] && inputs[0][0]; if (ch && ch.length) this.port.postMessage(ch.slice(0)); return true; } } registerProcessor('tap', Tap);`;
 const WIN = 320; // 20 ms at 16 kHz
 const ear = { on: false, paused: false, ctx: null, stream: null, src: null, node: null, tapReady: false, worker: null, ready: false, busy: false,
-  queue: [], mute: 0, armedUntil: 0, pending: null, pendingUntil: 0, lastFrame: 0, id: 0, files: {}, heard: [], lock: null, failed: false };
+  queue: [], mute: 0, armedUntil: 0, pending: null, pendingUntil: 0, edit: null, lastFrame: 0, id: 0, files: {}, heard: [], lock: null, failed: false };
 const vad = { hist: [], floor: -60, inSp: false, run: 0, sil: 0, pre: [], seg: [], t0: 0, acc: new Float32Array(WIN), n: 0, tick: 0 };
 
 function setEar(s, title, hint) {
@@ -784,6 +838,8 @@ function setEar(s, title, hint) {
     busy: ['알아듣는 중…', ''],
     armed: ['말씀하세요', '8초 안에 기록할 내용을 말해 주세요.'],
     ask: ['첫째예요, 둘째예요?', '"첫째", "둘째", "둘 다" 중에 말해 주세요.'],
+    fix: ['어떻게 수정할까요?', '예) "100으로", "둘째야", "3시 10분으로", "대변으로". 그만두려면 "취소".'],
+    talk: ['대답하는 중', ''],
     paused: ['잠시 멈춤', '다시 들으려면 "다시 듣기"를 누르세요.'],
     error: ['문제가 있어요', '']
   }[st] || ['', ''];
@@ -794,7 +850,9 @@ function idleState() {
   if (gs.rec) return;
   if (!ear.on) return setEar('off');
   if (ear.paused) return setEar('paused');
+  if (tts.active) return setEar('talk', '대답하는 중', tts.text);
   const now = Date.now();
+  if (ear.edit && now < ear.edit.until) return setEar('fix');
   if (ear.pending && now < ear.pendingUntil) return setEar('ask');
   if (now < ear.armedUntil) return setEar('armed');
   if (!ear.ready) return setEar('loading', undefined, ear.failed ? '음성 모델을 받지 못했어요. 인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요.' : undefined);
@@ -830,6 +888,8 @@ function startWorker() {
 }
 async function openMic() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  // 그사이 대답을 시작했거나 구글 인식이 마이크를 쓰는 중이면 다시 닫아 둔다
+  if (ear.on && (tts.active || gs.rec)) { stream.getTracks().forEach(t => t.stop()); return; }
   closeMic();
   ear.stream = stream;
   const ctx = ear.ctx;
@@ -852,6 +912,11 @@ async function reopen() {
   try { await openMic(); idleState(); }
   catch (_) { setEar('error', '마이크가 끊겼어요', '화면을 한 번 눌러 주세요.'); }
   reopening = false;
+}
+// 대답·구글 인식이 끝나면 마이크를 다시 연다
+function ensureMic() {
+  if (!ear.on || ear.paused || ear.stream || gs.rec || tts.active || reopening) return;
+  reopen();
 }
 async function keepAwake() {
   try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !ear.lock) { ear.lock = await navigator.wakeLock.request('screen'); ear.lock.addEventListener('release', () => { ear.lock = null; }); } } catch (_) {}
@@ -938,14 +1003,14 @@ const dedupe = t => {
   for (const s of String(t).split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean)) if (!out.length || out[out.length - 1].replace(/[.!?]/g, '') !== s.replace(/[.!?]/g, '')) out.push(s);
   return out.join(' ');
 };
-function wakeSplit(text) {
+function wakeSplit(text, firstOnly) {
   const clean = dedupe(text).replace(/[.,!?~"'·…]/g, ' ').replace(/\s+/g, ' ').trim();
   const toks = clean.split(' ').filter(Boolean);
   const words = cfg.wake.split(',').map(x => x.replace(/\s/g, '')).filter(Boolean).sort((x, y) => y.length - x.length);
   let loose = null;
   for (const w of words) {
     const wj = jamo(w), lim = Math.max(1, Math.floor(wj.length / 5));
-    for (let s = 0; s < Math.min(2, toks.length); s++) {
+    for (let s = 0; s < Math.min(firstOnly ? 1 : 2, toks.length); s++) {
       const d = lev(jamo(toks.slice(s).join('').slice(0, w.length)), wj);
       if (d > lim + 1) continue;
       let used = 0, k = s;
@@ -973,21 +1038,67 @@ function tone(freqs) {
   }
   ear.mute = Math.max(ear.mute, Date.now() + freqs.length * 150 + 400);
 }
+/* ---------- 말로 대답 ---------- */
+const tts = { active: false, seq: 0, ok: null, err: '', warned: false, text: '' };
+const koVoice = () => { try { return speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)) || null; } catch (_) { return null; } };
+// 마이크를 끈 채로 말한다. 안드로이드는 마이크를 쓰는 동안 다른 앱(음성 엔진) 소리를 작게 하거나 막는 일이 있다.
+function speak(text, vol, h = {}) {
+  const seq = ++tts.seq;
+  tts.active = true; tts.text = text;
+  const hadMic = !!ear.stream;
+  closeMic();
+  let started = false, over = false, u = null, v = null;
+  const end = ok => {
+    if (over) return; over = true;
+    if (tts.seq === seq) tts.active = false;
+    if (ok) { tts.ok = true; tts.err = ''; }
+    ear.mute = Math.max(ear.mute, Date.now() + 400);
+    if (h.done) h.done(ok);
+  };
+  const fail = why => { if (over) return; tts.ok = false; tts.err = why; try { speechSynthesis.cancel(); } catch (_) {} end(false); };
+  try {
+    u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; u.rate = 1; u.volume = vol;
+    v = koVoice(); if (v) { try { u.voice = v; } catch (_) { v = null; } }
+    u.onstart = () => { started = true; if (over) ear.mute = Math.max(ear.mute, Date.now() + text.length * 160); else if (h.start) h.start(v); };
+    u.onend = () => end(true);
+    u.onerror = ev => { const why = (ev && ev.error) || 'error'; if (started && (why === 'interrupted' || why === 'canceled')) end(true); else fail(why); };
+  } catch (_) { setTimeout(() => fail('exception'), 0); return; }
+  const go = () => {
+    if (over) return;
+    try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (_) { fail('exception'); return; }
+    setTimeout(() => { if (!started) fail('no-start'); }, 4000);
+    setTimeout(() => end(true), Math.min(20000, 5000 + text.length * 220));
+  };
+  setTimeout(() => {
+    if (over) return;
+    let busy = false; try { busy = speechSynthesis.speaking || speechSynthesis.pending; } catch (_) {}
+    if (busy) { try { speechSynthesis.cancel(); } catch (_) {} setTimeout(go, 150); } else go();
+  }, hadMic ? 300 : 60);
+}
+function warnTts() {
+  if (tts.warned) return; tts.warned = true;
+  toast('말로 대답하지 못했어요 (' + tts.err + '). 설정의 "대답 소리 들어 보기"로 확인해 주세요');
+}
 function reply(text, ok, after) {
   let done = false;
-  const next = () => { if (done) return; done = true; if (after) setTimeout(after, 250); };
-  if (cfg.ack === 'voice' && 'speechSynthesis' in window) {
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; u.rate = 1.05; u.volume = cfg.vol;
-      const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v;
-      const wait = Math.min(10000, 2500 + text.length * 120);
-      ear.mute = Date.now() + wait;
-      u.onend = u.onerror = () => { ear.mute = Date.now() + 500; next(); };
-      setTimeout(next, wait);
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-      return;
-    } catch (_) {}
+  const next = () => {
+    if (done) return; done = true;
+    idleState();
+    if (after) setTimeout(() => { after(); setTimeout(ensureMic, 600); }, 150);
+    else setTimeout(ensureMic, 100);
+  };
+  if (cfg.ack === 'voice' && text && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+    let tries = 0;
+    const attempt = () => speak(text, cfg.vol, { done: spoke => {
+      if (spoke) return next();
+      // 구글 인식이 소리를 막 놓은 직후라 바로 막히는 경우는 한 번 더 해 본다
+      if (++tries < 2 && /audio-busy|interrupted|canceled|exception/.test(tts.err)) return void setTimeout(attempt, 700);
+      warnTts(); tone(ok ? [660, 880] : [330]); setTimeout(next, 500);
+    } });
+    attempt();
+    idleState();
+    return;
   }
   tone(ok ? [660, 880] : [330]);
   setTimeout(next, 500);
@@ -998,7 +1109,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const gs = { rec: null, off: false };
 const useGoogle = () => !!SR && cfg.engine === 'google' && !gs.off && navigator.onLine !== false;
 function goodCmd(t) {
-  if (/^(?:방금\s*(?:거|것)?\s*)?(?:취소|지워|삭제|되돌려)/.test(t) || /언제|마지막|몇\s*시간/.test(t)) return true;
+  if (intentOf(t) || /언제|마지막|몇\s*시간/.test(t)) return true;
   const rs = P.parse(t, { cfg });
   return rs.length > 0 && rs.every(r => r.baby && r.type !== 'memo');
 }
@@ -1016,22 +1127,26 @@ function gListen(kind) {
   rec.onerror = ev => { err = (ev && ev.error) || 'error'; };
   rec.onend = () => {
     gs.rec = null;
-    reopen();
     const texts = (alts || []).map(t => String(t).trim()).filter(Boolean);
-    if (texts.length) return gotText(kind, texts);
+    if (texts.length) { gotText(kind, texts); ensureMic(); return; }
     if (['not-allowed', 'service-not-allowed', 'language-not-supported'].includes(err)) {
       gs.off = true;
       toast('구글 음성 인식을 쓸 수 없어서 태블릿 안에서 알아들을게요');
-      if (kind === 'command') { ear.armedUntil = Date.now() + 8000; tone([880]); setEar('armed'); setTimeout(idleState, 8100); return; }
+      ensureMic();
+      if (kind === 'command') return armDevice();
+      if (kind === 'edit') return deviceEditWait();
     }
-    if (kind === 'answer') { ear.pending = null; toast('누구 기록인지 못 들어서 저장하지 않았어요'); }
-    else if (err !== 'aborted') toast(err === 'network' ? '인터넷 연결이 안 돼서 못 알아들었어요' : '못 들었어요. 다시 불러 주세요');
-    idleState();
+    if (kind === 'answer') { ear.pending = null; reply('누구 기록인지 못 들어서 저장하지 않았어요', false); }
+    else if (kind === 'edit') editMiss();
+    else if (err === 'network') reply('인터넷이 안 돼서 못 알아들었어요', false);
+    else if (err !== 'aborted') { tone([330]); toast('못 들었어요. 다시 불러 주세요'); }
+    idleState(); ensureMic();
   };
   closeMic();
-  try { rec.start(); } catch (_) { reopen(); return false; }
+  try { rec.start(); } catch (_) { ensureMic(); return false; }
   gs.rec = rec;
   if (kind === 'answer') setEar('ask', '첫째예요, 둘째예요?', '듣고 있어요');
+  else if (kind === 'edit') setEar('fix', '어떻게 수정할까요?', '듣고 있어요');
   else setEar('armed', '말씀하세요', '듣고 있어요');
   return true;
 }
@@ -1049,9 +1164,10 @@ function tryAnswer(text) {
 function gotText(kind, texts) {
   if (kind === 'answer') {
     if (texts.some(t => tryAnswer(t))) return;
-    ear.pending = null; heard(texts[0], '대답'); toast('누구 기록인지 못 들어서 저장하지 않았어요'); return idleState();
+    ear.pending = null; heard(texts[0], '대답'); reply('누구 기록인지 못 들어서 저장하지 않았어요', false); return idleState();
   }
-  const cands = texts.map(t => { const w = wakeSplit(t); return w.hit ? w.rest : t; });
+  if (kind === 'edit') return editAnswer(texts);
+  const cands = texts.map(t => { if (intentOf(t)) return t; const w = wakeSplit(t, true); return w.hit && w.rest ? w.rest : t; });
   const pick = cands.find(goodCmd) || cands[0];
   heard(pick, '기록');
   command(pick, 'google');
@@ -1064,6 +1180,11 @@ function armDevice() { ear.armedUntil = Date.now() + 8000; tone([880]); setEar('
 function onHeard(raw, t0) {
   const text = String(raw || '').trim();
   if (!text) return idleState();
+  if (ear.edit) {
+    const w0 = wakeSplit(text);
+    if (t0 < ear.edit.until && !w0.hit) { editAnswer([text]); return; }
+    if (w0.hit || Date.now() >= ear.edit.until) ear.edit = null;
+  }
   const now = Date.now();
   const pw = wakeSplit(text);
   if (ear.pending && (pw.hit || (pw.loose && strong(pw.rest)))) { ear.pending = null; toast('앞의 기록은 누구 것인지 몰라서 저장하지 않았어요'); }
@@ -1078,21 +1199,27 @@ function onHeard(raw, t0) {
 }
 function command(c, from) {
   c = c.trim();
-  if (/^(?:방금\s*(?:거|것)?\s*)?(?:취소|지워|삭제|되돌려)/.test(c)) {
-    if (undo()) { reply('방금 기록을 취소했어요', true); toast('방금 기록을 취소했어요'); } else reply('취소할 기록이 없어요', false);
-    return idleState();
-  }
+  const it = intentOf(c);
+  if (it === 'undo') return voiceUndo();
+  if (it === 'delete') return voiceDelete(c);
+  if (it === 'edit') return voiceEdit(c);
+  if (it === 'check') return voiceCheck(c);
   if (/언제|마지막|몇\s*시간|얼마나/.test(c) && !/\d/.test(P.norm(c).replace(/첫째|둘째/g, ''))) return answer(c);
   const recs = P.parse(c, { cfg });
-  if (!recs.length || recs.every(r => r.type === 'memo' && !r.baby)) {
+  // "둘째"처럼 이름만 들리면 메모로 남기지 않고 다시 묻는다
+  if (!recs.length || recs.every(r => r.type === 'memo' && (!r.baby || !hasWords(c)))) {
     if (from === 'device' && useGoogle()) { reply('다시 말해 주세요', false, () => { if (!gListen('command')) idleState(); }); return; }
     reply('잘 못 들었어요. 다시 말해 주세요', false); return idleState();
   }
   if (recs.some(r => !r.baby)) {
-    ear.pending = recs; ear.pendingUntil = Date.now() + 15000;
+    ear.pending = recs; ear.pendingUntil = Date.now() + 20000;
     setEar('ask');
-    reply('첫째예요, 둘째예요?', true, () => { if (useGoogle()) gListen('answer'); });
-    setTimeout(() => { if (ear.pending && !gs.rec && Date.now() >= ear.pendingUntil) { ear.pending = null; toast('누구 기록인지 못 들어서 저장하지 않았어요'); idleState(); } }, 15200);
+    reply('첫째예요, 둘째예요?', true, () => { ear.pendingUntil = Date.now() + 15000; if (useGoogle()) gListen('answer'); });
+    setTimeout(function chk() {
+      if (!ear.pending) return;
+      if (gs.rec || tts.active || Date.now() < ear.pendingUntil) return void setTimeout(chk, 1000);
+      ear.pending = null; reply('누구 기록인지 못 들어서 저장하지 않았어요', false); idleState();
+    }, 15200);
     return;
   }
   finish(recs);
@@ -1100,7 +1227,8 @@ function command(c, from) {
 function finish(recs) {
   const said = commit(recs);
   toast(said.join(', ') + ' 저장했어요', true);
-  reply((said.length > 1 ? said.length + '건, ' : '') + said.join(', ') + (said.length && /깼어요|잤어요/.test(said[said.length - 1]) ? '' : ' 저장했어요'), true);
+  const wakeMsg = said.length && /깼어요|잤어요/.test(said[said.length - 1]);
+  reply(said.join(', ') + (wakeMsg ? '' : ', 기록했어요'), true);
   idleState();
 }
 function answer(c) {
@@ -1109,10 +1237,219 @@ function answer(c) {
   const lines = (ks.length ? ks : ['a', 'b']).map(k => {
     const last = list.find(e => e.baby === k && FEEDS.includes(e.type) && e.start <= now);
     const who = nm(k) + josa(nm(k), '은', '는');
-    return last ? `${who} ${now - last.start < 6e4 ? '방금' : dur((now - last.start) / 6e4) + ' 전'}, ${hmSay(last.start)}에 ${spoken(last)} 먹었어요` : `${who} 수유 기록이 없어요`;
+    return last ? `${who} ${now - last.start < 6e4 ? '방금' : dur((now - last.start) / 6e4) + ' 전'}, ${hmSay(last.start)}에 ${sayWhat(last)} 먹었어요` : `${who} 수유 기록이 없어요`;
   });
   toast(lines.join(' / '));
   reply(lines.join('. '), true);
+  idleState();
+}
+
+/* ---------- 말로 확인·수정·삭제·되돌리기 ---------- */
+function intentOf(c) {
+  const t = P.norm(c).replace(/\s+/g, ' ');
+  if (/되돌려|되돌리|되살려|복구|원래\s*대로/.test(t)) return 'undo';
+  if (/삭제|지워|지우|지운|없애/.test(t)) return 'delete';
+  if (/취소/.test(t) && !/수정|고쳐|고치/.test(t)) return 'delete';
+  if (/수정|고쳐|고치|정정|변경|잘못\s*(?:기록|들|됐|되|했|입력|저장|알아|적)/.test(t)) return 'edit';
+  if (/바꿔\s*(?:줘|주세요|줄래|봐)(?:\s|$)|바꿔(?:야|요)?\s*$|바꿀\s*(?:게|래|까)/.test(t) && (!/기저귀/.test(t) || /기록|방금|아까/.test(t))) return 'edit';
+  if (/(?:방금|아까|마지막|최근)\s*(?:기록|거|것|뭐)|뭐라고\s*(?:기록|적|저장|들|했)|뭘\s*기록/.test(t) && /뭐|뭘|무슨|확인|읽어|알려|말해|들려|불러/.test(t) && !/언제|몇\s*시간|얼마나/.test(t)) return 'check';
+  return null;
+}
+const kidsIn = c => [...new Set(P.parse(c, { cfg }).map(r => r.baby).filter(Boolean))];
+function hasWords(c) {
+  let s = P.norm(c);
+  for (const k of ['a', 'b']) s = s.replace(new RegExp(kidWords(k).join('|'), 'g'), ' ');
+  s = s.replace(/둘\s*다|둘이서?|쌍둥이|두\s*명/g, ' ').replace(/(?:^|\s)(?:은|는|이|가|을|를|도|요|야|이야|거|것|꺼|기록|해|해줘|줘|좀)(?=\s|$)/g, ' ');
+  return s.replace(/[^가-힣a-zA-Z0-9]/g, '').length >= 2;
+}
+function kidWords(k) {
+  const own = [...new Set([cfg.names[k], ...String(cfg.alias[k] || '').split(/[,\s]+/)].map(w => String(w || '').trim()).filter(w => w && !/^(첫째|둘째)$/.test(w)))]
+    .sort((x, y) => y.length - x.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return k === 'a' ? [...own, '첫째', '큰\\s*애', '아들', '오빠'] : [...own, '둘째', '작은\\s*애', '딸(?!꾹)', '여동생', '동생'];
+}
+// "첫째 방금 기록 120으로 고쳐 줘" → 대상: 첫째, 고칠 내용: "120으로"
+function splitEdit(c) {
+  let s = ' ' + P.norm(c).replace(/\s+/g, ' ') + ' ';
+  let target = null;
+  const VALUE = '(?=\\s*(?:으로|로|야|이야|거야|꺼야|예요|이에요|가\\s*아니|이\\s*아니|말고)(?:\\s|$))';
+  for (const k of ['a', 'b']) {
+    const re = new RegExp('(?:' + kidWords(k).join('|') + ')(?:이|가|은|는|의|꺼|거|기록|것)*(?![가-힣])', 'g');
+    s = s.replace(re, (m, off, whole) => {
+      if (new RegExp('^' + VALUE).test(whole.slice(off + m.length)) || /(?:로|야|예요)$/.test(m)) return m;
+      if (!target) target = k;
+      return target === k ? ' ' : m;
+    });
+  }
+  s = s.replace(/(?:방금|아까|마지막|최근)\s*(?:에|에\s*한)?\s*(?:기록(?:한|된|했던)?|들어간|저장(?:한|된))?\s*(?:거|것|기록)?/g, ' ')
+    .replace(/기록(?:한|된|했던|을|를|은|는|이|가)?(?![가-힣])/g, ' ')
+    .replace(/(?:수정|정정|변경)\s*(?:좀\s*)?[가-힣]*/g, ' ')
+    .replace(/(?:고쳐|고치|바꿔|바꿀|잘못)[가-힣]*/g, ' ')
+    .replace(/(?:^|\s)(?:을|를|은|는|이|가|좀|거|것|게|줘|요|해|해요|해\s*줘|해줘|주세요|그거|이거|저거|부탁해|할게|할께)(?=\s|$)/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  if (!/[\d가-힣]/.test(s)) s = '';
+  return { target, rest: s };
+}
+function voiceCheck(c) {
+  const ks = kidsIn(c);
+  const es = recent(ks.length === 1 ? ks[0] : null);
+  if (!es.length) { reply('최근 기록이 없어요', false); return idleState(); }
+  const s = sayList(es);
+  toast('방금 기록: ' + s);
+  reply('방금 기록은 ' + s + josa(s, '이에요', '예요'), true);
+  idleState();
+}
+function dropEntries(es) {
+  for (const e of es) store.drop(e);
+  lastAct = { del: es }; markLast(null);
+  const s = sayList(es);
+  toast(s + ' 기록을 지웠어요', true);
+  reply(s + ', 기록을 삭제했어요', true);
+  idleState();
+}
+function voiceDelete(c) {
+  const ks = kidsIn(c);
+  const es = recent(ks.length === 1 ? ks[0] : null);
+  if (!es.length) { toast('지울 기록이 없어요'); reply('지울 기록이 없어요', false); return idleState(); }
+  dropEntries(es);
+}
+function voiceUndo() {
+  const a = lastAct;
+  if (!a || !undo()) { reply('되돌릴 게 없어요', false); return idleState(); }
+  let msg = '되돌렸어요';
+  if (a.del && a.del.length) { msg = sayList(a.del) + ', 기록을 되살렸어요'; markLast(a.del); }
+  else if (a.edit && a.edit.length) { const s = sayList(a.edit.map(x => x.before)); msg = s + ro(s) + ' 되돌렸어요'; markLast(a.edit.map(x => x.before)); }
+  else if (a.add && a.add.length) { msg = sayList(a.add) + ', 기록을 취소했어요'; markLast(null); }
+  toast(msg); reply(msg, true); idleState();
+}
+function voiceEdit(c) {
+  const { target, rest } = splitEdit(c);
+  const es = recent(target);
+  if (!es.length) { reply('고칠 기록이 없어요', false); return idleState(); }
+  if (rest) { const plan = planEdit(es, rest); if (plan) return applyPlan(plan); }
+  ear.edit = { ids: es.map(e => e.id), tries: 0, until: Date.now() + 30000 };
+  const s = sayList(es);
+  reply('방금 기록은 ' + s + josa(s, '이에요', '예요') + '. 어떻게 수정할까요?', true, listenEdit);
+  idleState();
+}
+function listenEdit() {
+  const st = ear.edit; if (!st) return;
+  st.until = Date.now() + 15000;
+  if (useGoogle()) { tone([880]); setTimeout(() => { if (ear.edit === st && !gListen('edit')) deviceEditWait(); }, 300); return; }
+  deviceEditWait();
+}
+function deviceEditWait() {
+  const st = ear.edit; if (!st) return;
+  st.until = Date.now() + 15000;
+  tone([880]); setEar('fix');
+  setTimeout(function chk() {
+    if (ear.edit !== st) return;
+    if (gs.rec || tts.active || ear.busy || vad.inSp || Date.now() < st.until) return void setTimeout(chk, 1000);
+    ear.edit = null; reply('수정하지 않았어요', false); idleState();
+  }, 15200);
+}
+function editMiss() {
+  const st = ear.edit; if (!st) return;
+  if (++st.tries >= 2) { ear.edit = null; reply('수정하지 않았어요', false); return; }
+  reply('못 들었어요. 어떻게 수정할까요?', false, listenEdit);
+}
+function editAnswer(texts) {
+  const st = ear.edit; if (!st) return;
+  const list = all();
+  const es = st.ids.map(id => list.find(e => e.id === id)).filter(Boolean);
+  const t0 = String(texts[0] || '').trim();
+  heard(t0, '수정');
+  if (!es.length) { ear.edit = null; reply('고칠 기록이 없어요', false); return idleState(); }
+  const n0 = P.norm(t0).replace(/\s/g, '');
+  if (!/\d/.test(n0) && /^(?:아니(?:야|요)?)?(?:취소|그만|됐어|됐어요|괜찮아|안해|안할래|하지마|수정안해|수정하지마|아니야|아니요|아냐|없어)/.test(n0)) { ear.edit = null; reply('수정하지 않았어요', true); return idleState(); }
+  if (/삭제|지워|지우/.test(n0)) { ear.edit = null; return dropEntries(es); }
+  for (const t of texts) { const plan = planEdit(es, t); if (plan) { ear.edit = null; return applyPlan(plan); } }
+  if (++st.tries >= 2) { ear.edit = null; reply('잘 못 알아들어서 수정하지 않았어요', false); return idleState(); }
+  reply('잘 못 알아들었어요. 어떻게 수정할까요?', false, listenEdit);
+}
+const KW = { formula: '분유', pumped: '유축', breast: '모유', diaper: '기저귀', sleep: '잠', bath: '목욕', temp: '체온', med: '약', memo: '' };
+function typeWord(n) {
+  if (/유축|짠\s*(?:젖|모유)|모유\s*(?:병|젖병)/.test(n)) return 'pumped';
+  if (/분유|젖병|우유/.test(n)) return 'formula';
+  if (/모유|직수|젖(?!병)|왼\s*쪽|오른\s*쪽|좌우|양\s*쪽/.test(n)) return 'breast';
+  if (/기저귀|소변|오줌|쉬(?:야|했|쌌|함|\s|$)|대변|응가|똥|배변/.test(n)) return 'diaper';
+  if (/잠(?!깐|시)|잤|수면|재웠/.test(n)) return 'sleep';
+  if (/목욕/.test(n)) return 'bath';
+  if (/체온|열이|\d\s*도(?:로|요|야|이야)?(?:\s|$)/.test(n)) return 'temp';
+  if (/(?:^|\s)약|해열제|영양제|비타민|유산균/.test(n)) return 'med';
+  return null;
+}
+// 고칠 내용을 방금 기록에 덮어쓴 결과. 바뀌는 게 없으면 null
+function planEdit(es, raw) {
+  let text = String(raw || '').replace(/^\s*(?:아니(?:야|요)?|아뇨|음+|어+|그러니까|그게)(?:\s|[,.]|$)+/, '').trim();
+  const m = text.match(/(?:말고|아니고|아니라|아니라고|대신에?)\s+(.+)$/); if (m) text = m[1].trim();
+  if (!text) return null;
+  const n = P.norm(text);
+  const both = /둘\s*다|둘이|쌍둥이|두\s*명/.test(n);
+  const rs0 = P.parse(text, { cfg });
+  const r0 = rs0[0] || {};
+  const kids = [...new Set(rs0.map(r => r.baby).filter(Boolean))];
+  const newKid = !both && kids.length === 1 ? kids[0] : null;
+  const ty = typeWord(n);
+  const clockRe = /\d{1,2}\s*시(?!간)(?:\s*\d{1,2}\s*분|\s*반)?|\d{1,2}:\d{2}|\d+\s*시간\s*(?:\d+\s*분|반)?\s*전|\d+\s*분\s*전/g;
+  const clock = new RegExp(clockRe.source).test(n);
+  const hasNum = /\d/.test(n.replace(clockRe, ' '));
+  const allEaten = /다\s*먹|다\s*마셨|원샷|완분|완식|남김\s*없이|전부\s*먹/.test(n);
+  let targets = es;
+  if (es.length > 1 && newKid) { const f = es.filter(e => e.baby === newKid); if (f.length) targets = f; }
+  const select = targets.length < es.length;
+  const pairs = [], adds = [];
+  for (const e of targets) {
+    const r = P.parse((KW[ty || e.type] || '') + ' ' + text, { cfg })[0] || {};
+    const span = r.start != null && r.end != null && !clock ? r.end - r.start : null;
+    const a = { ...e };
+    if (newKid && !select) a.baby = newKid;
+    if (ty && ty !== e.type) {
+      Object.assign(a, { type: ty, prepared: null, amount: null, left: null, right: null, pee: false, poo: false, temp: null, end: null });
+      if (ty === 'formula' || ty === 'pumped') {
+        if (hasNum) { a.prepared = r.prepared ?? null; a.amount = r.amount ?? null; }
+        else if (e.type === 'formula' || e.type === 'pumped') { a.prepared = e.prepared; a.amount = e.amount; }
+      } else if (ty === 'breast') { a.left = r.left ?? null; a.right = r.right ?? null; if (hasNum && r.left == null && r.right == null && span) a.end = a.start + span; }
+      else if (ty === 'diaper') { a.pee = !!r.pee; a.poo = !!r.poo; }
+      else if (ty === 'temp') a.temp = r.temp ?? null;
+      else if (ty === 'sleep') { if (hasNum && span) a.end = a.start + span; }
+      else if (ty === 'med') a.note = text;
+    } else {
+      const t2 = e.type;
+      if (t2 === 'formula' || t2 === 'pumped') {
+        if (hasNum && r.prepared != null && r.amount != null) { a.prepared = r.prepared; a.amount = r.amount; }
+        else if (hasNum && r.amount != null) { a.amount = r.amount; if (a.prepared != null && a.amount > a.prepared) a.prepared = null; }
+        else if (hasNum && r.prepared != null) a.prepared = r.prepared;
+        else if (allEaten && a.prepared != null) a.amount = a.prepared;
+      } else if (t2 === 'breast') {
+        if (r.left != null) a.left = r.left;
+        if (r.right != null) a.right = r.right;
+        if (hasNum && r.left == null && r.right == null && span) a.end = a.start + span;
+      } else if (t2 === 'diaper') { if (/소변|오줌|쉬|대변|응가|똥|배변/.test(n)) { a.pee = !!r.pee; a.poo = !!r.poo; } }
+      else if (t2 === 'temp') { if (r.temp != null) a.temp = r.temp; }
+      else if (t2 === 'sleep') { if (hasNum && span && !/깼|일어났/.test(n)) a.end = a.start + span; }
+    }
+    if (clock && r0.timed && r0.start != null) {
+      const d = r0.start - e.start;
+      a.start = r0.start;
+      if (a.end != null && a.end === e.end) a.end = e.end + d;
+    }
+    if (a.end != null && a.end <= a.start) a.end = null;
+    pairs.push({ before: e, after: a });
+  }
+  if (both && es.length === 1) { const b = pairs[0].after; adds.push(makeEntry(b, b.baby === 'a' ? 'b' : 'a')); }
+  const changed = pairs.filter(x => KEYS.some(k => x.after[k] !== x.before[k]));
+  if (!changed.length && !adds.length) return null;
+  return { pairs: changed, adds };
+}
+function applyPlan(plan) {
+  for (const { before, after } of plan.pairs) { if (ymd(before.start) !== ymd(after.start)) store.drop(before); store.put(after); }
+  for (const e of plan.adds) store.put(e);
+  lastAct = { edit: plan.pairs, add: plan.adds };
+  const now = [...plan.pairs.map(x => x.after), ...plan.adds];
+  markLast(now);
+  const s = sayList(now);
+  toast(s + ro(s) + ' 수정했어요', true);
+  reply(s + ro(s) + ' 수정했어요', true);
   idleState();
 }
 
@@ -1178,10 +1515,12 @@ $('#form').addEventListener('submit', ev => {
     if (ymd(ed.before.start) !== ymd(after.start)) store.drop(ed.before);
     store.put(after);
     lastAct = { edit: [{ before: ed.before, after }] };
+    markLast([after]);
     toast('고쳤어요', true);
   } else {
     store.put(after);
     lastAct = { add: [after] };
+    markLast([after]);
     draft.splice(ed.idx, 1);
     if (!draft.length) say.value = '';
     renderPreview();
@@ -1209,13 +1548,29 @@ $('#pauseBtn').addEventListener('click', () => {
   ear.paused = !ear.paused;
   $('#pauseBtn').textContent = ear.paused ? '다시 듣기' : '잠시 멈춤';
   if (!ear.paused && ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {});
+  if (!ear.paused) ensureMic();
   idleState();
 });
 $('#cfgBtn').addEventListener('click', () => {
   $('#cWake').value = cfg.wake; $('#cAck').value = cfg.ack; $('#cSens').value = String(cfg.sens); $('#cVol').value = String(cfg.vol);
   $('#cA').value = cfg.names.a === '첫째' ? '' : cfg.names.a; $('#cB').value = cfg.names.b === '둘째' ? '' : cfg.names.b;
   $('#cAA').value = cfg.alias.a; $('#cBA').value = cfg.alias.b; $('#cTheme').value = cfg.theme; $('#cEngine').value = cfg.engine;
+  $('#ttsInfo').textContent = tts.ok === false ? '최근에 말로 대답하지 못했어요 (' + tts.err + '). 아래 버튼으로 확인해 보세요.' : '말로 하는 대답이 안 들리면 눌러 보세요.';
   $('#cfgSheet').hidden = false;
+});
+$('#ttsTest').addEventListener('click', () => {
+  const info = $('#ttsInfo');
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { info.textContent = '이 브라우저는 말소리를 낼 수 없어요. 크롬에서 열어 주세요.'; return; }
+  const v0 = koVoice();
+  info.textContent = '재생하는 중…';
+  speak('첫째 분유 120미리 중에 90미리, 기록했어요', +$('#cVol').value || cfg.vol, {
+    start: v => { info.textContent = '말하는 중이에요 (목소리: ' + (v ? v.name : '기본') + ')'; },
+    done: ok => {
+      info.textContent = ok ? '다 말했어요. 소리가 안 들렸다면 태블릿의 미디어 음량을 올려 주세요.'
+        : '말소리를 내지 못했어요 (' + tts.err + ')' + (v0 ? '' : ', 한국어 목소리를 찾지 못했어요') + '. 태블릿 설정에서 "텍스트 음성 변환"을 검색해 한국어로 맞춰 주세요.';
+      idleState(); setTimeout(ensureMic, 100);
+    }
+  });
 });
 $('#cClose').addEventListener('click', () => { $('#cfgSheet').hidden = true; });
 $('#cfgSheet').addEventListener('click', ev => { if (ev.target.id === 'cfgSheet') $('#cfgSheet').hidden = true; });
@@ -1251,7 +1606,7 @@ $('#csv').addEventListener('click', () => {
   download('쌍둥이기록-' + ymd(Date.now()) + '.csv', '﻿' + ['날짜,시각,아기,종류,탄 양(ml),먹은 양(ml),왼쪽(분),오른쪽(분),기저귀,끝난 시각,체온,메모', ...rows].join('\r\n'), 'text/csv');
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeSheet(); $('#cfgSheet').hidden = true; } });
-document.addEventListener('pointerdown', () => { if (ear.on && ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {}); if (ear.on && !ear.stream) reopen(); });
+document.addEventListener('pointerdown', () => { if (ear.on && ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {}); ensureMic(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   renderBoard(all());
@@ -1259,11 +1614,14 @@ document.addEventListener('visibilitychange', () => {
 });
 setInterval(() => {
   renderBoard(all());
-  if (!ear.on || ear.paused || gs.rec || Date.now() - ear.lastFrame <= 8000) return;
+  if (!ear.on || ear.paused || gs.rec || tts.active || reopening || Date.now() - ear.lastFrame <= 8000) return;
+  if (!ear.stream) return ensureMic();
   if (ear.ctx && ear.ctx.state !== 'running') { ear.ctx.resume().catch(() => {}); setEar('error', '소리를 들을 수 없어요', '화면을 한 번 눌러 주세요.'); }
   else reopen();
 }, 5000);
 if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+
+if (/[?&]debug\b/.test(location.search)) window.__tw = { onHeard, command, all, intentOf, splitEdit, planEdit, recent, tts, ear };
 
 /* ---------- start ---------- */
 render();
