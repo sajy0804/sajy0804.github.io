@@ -98,6 +98,19 @@ textarea,input[type=text],input[type=number],input[type=datetime-local],select{w
 .panel{background:var(--card);width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 22px}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .ph h3{font-size:18px;margin:0;margin-right:auto}
+.panel.wide{width:min(1100px,100%)}
+.stwrap{overflow-x:auto;margin:10px -4px 0;padding:0 4px}
+.st{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+.st th,.st td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+.st .dc{text-align:left}
+.st thead th{font-size:13px;font-weight:600;color:var(--mute);padding-top:4px;padding-bottom:6px}
+.st thead .kh{font-size:16px;font-weight:700;color:var(--c);text-align:center;border-bottom:2px solid var(--c)}
+.st .gs{border-left:1px solid var(--line)}
+.st td b{font-size:19px}
+.st small{display:block;font-size:12px;color:var(--mute);font-weight:400;margin-top:1px}
+.st .avg td{background:var(--bg);font-weight:600}
+.st .bar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden;min-width:56px}
+.st .bar i{display:block;height:100%;background:var(--c)}
 .f{display:grid;gap:5px;margin-bottom:11px}
 .f>label,.fl{font-size:13px;color:var(--mute)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -166,6 +179,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <h1>쌍둥이 기록</h1>
     <button class="ear" id="ear" type="button" data-s="off" aria-live="polite" aria-label="듣기 상태 보기"><span class="dot"></span><b id="earState">아직 듣지 않아요</b></button>
     <span class="sync" id="sync">이 기기에 저장</span>
+    <button class="ghost" id="statBtn" type="button">통계</button>
     <button class="ghost" id="cfgBtn" type="button">설정</button>
   </header>
   <p class="voice-warn" id="voiceWarn" hidden></p>
@@ -191,7 +205,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
       <div class="seg filt" id="filt"><button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="a" data-name="a" aria-pressed="false">첫째</button><button type="button" data-f="b" data-name="b" aria-pressed="false">둘째</button></div>
       <div id="list"><p class="empty">기록을 불러오는 중…</p></div>
       <button class="ghost more" id="more" type="button" hidden>이전 기록 더 보기</button>
-      <p class="note"><span id="modeEx"></span> 더 정확하게 하려면 "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 말하세요. "방금 기록 뭐야", "방금 기록 수정해 줘", "방금 기록 지워 줘", "되돌려 줘", "첫째 마지막 수유 언제야"도 알아들어요. 터치: 아기 칸의 소변·대변 버튼은 누르면 바로 기록돼요. 분유는 먹이기 시작할 때 누르고, 다 먹으면 '다 먹었어요'를 눌러 남긴 양을 고르면 돼요. 말로는 "첫째 맘마"라고 하면 얼마나 먹일지 물어보고, 다 먹은 뒤 "첫째 20미리 남겼어"라고 하면 기록해요. 소변은 "첫째 쉬야", 대변은 "첫째 똥"이라고 해도 돼요. 몸무게는 아기 칸의 '입력'을 누르거나 "첫째 몸무게 3.4킬로"라고 말하면 돼요. 몸무게를 넣으면 그날 먹어야 할 분유량을 대략 알려 줘요. <span id="aliasEx"></span> 기록을 누르면 고치거나 지울 수 있어요.</p>
+      <p class="note"><span id="modeEx"></span> 더 정확하게 하려면 "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 말하세요. "방금 기록 뭐야", "방금 기록 수정해 줘", "방금 기록 지워 줘", "되돌려 줘", "첫째 마지막 수유 언제야", "첫째 오늘 얼마나 먹었어"도 알아들어요. 위의 '통계'를 누르면 날마다 먹은 양, 1회 평균, 소변·대변 횟수를 볼 수 있어요. 터치: 아기 칸의 소변·대변 버튼은 누르면 바로 기록돼요. 분유는 먹이기 시작할 때 누르고, 다 먹으면 '다 먹었어요'를 눌러 남긴 양을 고르면 돼요. 말로는 "첫째 맘마"라고 하면 얼마나 먹일지 물어보고, 다 먹은 뒤 "첫째 20미리 남겼어"라고 하면 기록해요. 소변은 "첫째 쉬야", 대변은 "첫째 똥"이라고 해도 돼요. 몸무게는 아기 칸의 '입력'을 누르거나 "첫째 몸무게 3.4킬로"라고 말하면 돼요. 몸무게를 넣으면 그날 먹어야 할 분유량을 대략 알려 줘요. <span id="aliasEx"></span> 기록을 누르면 고치거나 지울 수 있어요.</p>
     </section>
   </div>
 </div>
@@ -251,6 +265,16 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
   </div>
 </div>
 
+<div class="sheet" id="statSheet" hidden>
+  <div class="panel wide" role="dialog" aria-labelledby="statTitle">
+    <div class="ph"><h3 id="statTitle">일별 통계</h3><button type="button" class="ghost" id="statClose">닫기</button></div>
+    <div class="seg" id="statSeg"><button type="button" data-s="ab" aria-pressed="true">둘 다</button><button type="button" data-s="a" data-name="a" aria-pressed="false">첫째</button><button type="button" data-s="b" data-name="b" aria-pressed="false">둘째</button></div>
+    <div class="stwrap" id="statBody"></div>
+    <button class="ghost more" id="statMore" type="button" hidden>이전 날짜 더 보기</button>
+    <p class="hint">하루는 밤 12시에 바뀌어요. 1회 평균은 먹은 양이 적힌 수유로만 계산해요. 말로 "첫째 오늘 얼마나 먹었어"라고 물어봐도 돼요.</p>
+  </div>
+</div>
+
 <div class="sheet" id="cfgSheet" hidden>
   <form class="panel" id="cfgForm" novalidate>
     <div class="ph"><h3>설정</h3><button type="button" class="ghost" id="cClose">닫기</button></div>
@@ -287,7 +311,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 6.1 · 이름을 영어로 적어도 알아듣기</p>
+    <p class="hint" style="margin-top:14px">버전 7 · 일별 통계 (먹은 양 · 1회 평균 · 소변 · 대변)</p>
   </form>
 </div>
 
@@ -757,6 +781,7 @@ function stats(k, list, now) {
   return {
     last: mine.find(e => FEEDS.includes(e.type) && e.start <= now + 6e5) || null,
     ml: today.filter(e => e.type === 'formula' || e.type === 'pumped').reduce((s, e) => s + (e.amount || 0), 0),
+    avg: avgOf(dayTotals(k, today).get(ymd(now))),
     feeds: today.filter(e => FEEDS.includes(e.type)).length,
     pee: today.filter(e => e.type === 'diaper' && e.pee).length,
     poo: today.filter(e => e.type === 'diaper' && e.poo).length,
@@ -764,6 +789,22 @@ function stats(k, list, now) {
     wt: mine.find(e => e.type === 'weight' && e.kg) || null
   };
 }
+/* ---------- 일별 통계: 하루(밤 12시 기준)마다 먹은 양·수유 횟수·1회 평균·소변·대변 ---------- */
+function dayTotals(k, list) {
+  const out = new Map(), lim = Date.now() + 6e5;
+  for (const e of list) {
+    if (e.baby !== k || e.start > lim) continue;
+    const d = ymd(e.start);
+    let s = out.get(d);
+    if (!s) out.set(d, s = { day: d, ml: 0, bottles: 0, feeds: 0, breast: 0, noAmt: 0, pee: 0, poo: 0, kg: null });
+    if (e.type === 'formula' || e.type === 'pumped') { s.feeds++; if (e.amount != null) { s.ml += e.amount; s.bottles++; } else s.noAmt++; }
+    else if (e.type === 'breast') { s.feeds++; s.breast++; }
+    else if (e.type === 'diaper') { if (e.pee) s.pee++; if (e.poo) s.poo++; }
+    else if (e.type === 'weight' && e.kg != null && s.kg == null) s.kg = e.kg;   // 최신 기록이 먼저 오므로 그날 마지막 몸무게
+  }
+  return out;
+}
+function avgOf(s) { return s && s.bottles ? Math.round(s.ml / s.bottles) : null; }
 let boardHTML = '';
 function renderBoard(list) {
   const now = Date.now();
@@ -785,7 +826,7 @@ function renderBoard(list) {
       <div class="big">${s.last ? esc(ago(s.last.start)) : '—'}</div>
       <p class="sub">${s.last ? '마지막 수유 후 · ' + esc(hm(s.last.start)) + ' ' + esc(describe(s.last)) : '수유 기록이 아직 없어요'}</p>
       ${goal}
-      <dl class="stats"><div><dt>오늘 수유</dt><dd>${s.feeds}회</dd></div><div><dt>소변 · 대변</dt><dd>${s.pee}회 · ${s.poo}회</dd></div><div><dt>몸무게</dt><dd>${s.wt ? s.wt.kg + 'kg' + (ymd(s.wt.start) === ymd(now) ? '' : ' (' + (new Date(s.wt.start).getMonth() + 1) + '/' + new Date(s.wt.start).getDate() + ')') : '—'}<button class="mini" type="button" data-act="kg" data-k="${k}">입력</button></dd></div></dl>${touch}</article>`;
+      <dl class="stats"><div><dt>오늘 수유</dt><dd>${s.feeds}회${s.avg != null ? ' · 평균 ' + s.avg + 'ml' : ''}</dd></div><div><dt>소변 · 대변</dt><dd>${s.pee}회 · ${s.poo}회</dd></div><div><dt>몸무게</dt><dd>${s.wt ? s.wt.kg + 'kg' + (ymd(s.wt.start) === ymd(now) ? '' : ' (' + (new Date(s.wt.start).getMonth() + 1) + '/' + new Date(s.wt.start).getDate() + ')') : '—'}<button class="mini" type="button" data-act="kg" data-k="${k}">입력</button></dd></div></dl>${touch}</article>`;
   }).join('');
   // 누르는 도중에 화면이 바뀌어 터치가 씹히지 않도록, 바뀐 게 있을 때만 다시 그린다
   if (html !== boardHTML) { boardHTML = html; $('#board').innerHTML = html; }
@@ -824,6 +865,7 @@ function renderPreview() {
 function render() {
   const list = all();
   renderBoard(list); renderList(list); renderPreview();
+  if (!$('#statSheet').hidden) renderStats();
   document.querySelectorAll('[data-name]').forEach(el => { el.textContent = dn(el.dataset.name); });
   $('#wakeEx').textContent = cfg.wake.split(',')[0].trim() || '기록';
   $('#modeEx').textContent = cfg.mode === 'wake' ? '말하기: 호출어를 부른 뒤에 한 말만 기록해요.' : '말하기: 그냥 "첫째 쉬야", "첫째 똥", "첫째 맘마"처럼 말하면 알아서 기록하고 말로 알려 줘요.';
@@ -1288,7 +1330,7 @@ function loopHeard(texts) {
   autoHeard(pick, true);
 }
 function goodCmd(t) {
-  if (intentOf(t) || /언제|마지막|몇\s*시간/.test(t)) return true;
+  if (intentOf(t) || /언제|마지막|몇\s*시간/.test(t) || STAT_Q.test(P.norm(t))) return true;
   const rs = P.parse(t, { cfg });
   return rs.length > 0 && rs.every(r => r.baby && r.type !== 'memo');
 }
@@ -1405,6 +1447,8 @@ function command(c, from) {
   if (it === 'delete') return voiceDelete(c);
   if (it === 'edit') return voiceEdit(c);
   if (it === 'check') return voiceCheck(c);
+  const qn = P.norm(c);
+  if (STAT_Q.test(qn) && (!/\d/.test(qn.replace(/첫째|둘째/g, '')) || /통계/.test(qn))) return statAnswer(c);
   if (/언제|마지막|몇\s*시간|얼마나/.test(c) && !/\d/.test(P.norm(c).replace(/첫째|둘째/g, ''))) return answer(c);
   const recs0 = P.parse(c, { cfg });
   if (feedFlow(c, recs0)) return;
@@ -1449,6 +1493,26 @@ function answer(c) {
   idleState();
 }
 
+// "첫째 오늘 얼마나 먹었어", "어제 통계 알려줘", "둘째 소변 몇 번 했어" → 그날 합계를 말로 알려 준다 (기록은 하지 않는다)
+const STAT_Q = /통계|합계|평균|몇\s*(?:번|회|미리|밀리|ml|씨씨|cc)|얼마나\s*(?:먹|마셨|쌌|했|봤|눴|나왔)|총\s*(?:몇|얼마)/;
+const LAST_Q = /언제|마지막|몇\s*시간|얼마나\s*(?:됐|지났)/;
+function statAnswer(c) {
+  const n = P.norm(c);
+  const off = /그제|그저께/.test(n) ? 2 : /어제/.test(n) ? 1 : 0;
+  const t = new Date(); t.setDate(t.getDate() - off);
+  const day = ymd(t.getTime()), when = ['오늘', '어제', '그제'][off];
+  const ks = kidsIn(c), list = all();
+  const lines = (ks.length ? ks : ['a', 'b']).map(k => {
+    const s = dayTotals(k, list).get(day), who = nm(k) + josa(nm(k), '은', '는'), a = avgOf(s);
+    if (!s) return `${who} ${when} 기록이 없어요.`;
+    const feed = !s.feeds ? `${when} 수유 기록은 없어요.` : `${when} ${s.feeds}번 먹었어요.` + (s.ml ? ` 모두 ${s.ml}미리, 한 번에 평균 ${a}미리예요.` : '');
+    return `${who} ${feed} 소변 ${s.pee}번, 대변 ${s.poo}번이에요.`;
+  });
+  toast(lines.join(' / '));
+  reply(lines.join(' '), true);
+  idleState();
+}
+
 /* ---------- 호출어 없이 듣기: 누가 무엇을 했다는 말만 골라 기록 ---------- */
 const PAST = /었|았|였|했|쌌|잤|깼|눴|봤|마셨|끝났|끝냈|완료|다\s*먹|남겼|소변|대변|응가|똥|오줌|쉬(?:야|했|쌌|\s|$)/;
 const NOT_DONE = /[?？]|먹일|먹이자|먹여야|먹을|갈아야|갈자|재워야|재울|씻길|씻겨야|타\s*(?:줘|와|올게|놓을게)|줄까|할까|볼까|먹을까|됐나|했나|했니|했냐|먹었나|먹었니|먹었냐|해야|하자|할게|할께|줄게|줄께|할래|려고|겠다|겠어|겠네|거야|건가|건지|는지|었나|았나|봐야|(?:까|니|냐|지|죠|래|자|줘|주세요|줄래)\s*[.!]?\s*$/;
@@ -1464,6 +1528,12 @@ function autoHeard(text, fromGoogle) {
     if (/기록|방금/.test(n)) { heard(text, '명령'); return command(text, 'auto'); }
     heard(text); return idleState();
   }
+  // 질문은 기록하지 않고 대답한다. 아기 이름이나 오늘·어제 같은 말이 함께 들릴 때만 (옆 사람과 하는 말에 끼어들지 않도록)
+  if (STAT_Q.test(n) && (!/\d/.test(n.replace(/첫째|둘째/g, '')) || /통계/.test(n))) {
+    if (kidsIn(text).length || /오늘|어제|그제|그저께|하루|통계/.test(n)) { heard(text, '질문'); return statAnswer(text); }
+    heard(text); return idleState();
+  }
+  if (LAST_Q.test(n) && !/\d/.test(n.replace(/첫째|둘째/g, '')) && (kidsIn(text).length || /수유|분유|맘마|먹/.test(n))) { heard(text, '질문'); return answer(text); }
   if (NOT_DONE.test(n)) { heard(text); return idleState(); }
   const recs0 = P.parse(text, { cfg });
   if (feedFlow(text, recs0)) { heard(text, '분유'); return; }
@@ -2088,7 +2158,57 @@ $('#csv').addEventListener('click', () => {
   const rows = all().reverse().map(e => [ymd(e.start), hm(e.start), nm(e.baby), TYPES[e.type], e.prepared, e.amount, e.left, e.right, e.type === 'diaper' ? [e.pee && '소변', e.poo && '대변'].filter(Boolean).join('+') : '', e.end ? hm(e.end) : '', e.temp, e.kg, e.note].map(q).join(','));
   download('쌍둥이기록-' + ymd(Date.now()) + '.csv', '﻿' + ['날짜,시각,아기,종류,탄 양(ml),먹은 양(ml),왼쪽(분),오른쪽(분),기저귀,끝난 시각,체온,몸무게(kg),메모', ...rows].join('\r\n'), 'text/csv');
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeSheet(); $('#cfgSheet').hidden = true; $('#earSheet').hidden = true; closeLeft(); closeKg(); } });
+/* ---------- 일별 통계 화면 ---------- */
+let statSel = 'ab', statN = 14;
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function dayLabel(d) {
+  const [, m, dd] = d.split('-').map(Number), t = new Date(+d.slice(0, 4), m - 1, dd);
+  const y1 = new Date(); y1.setDate(y1.getDate() - 1);
+  const rel = d === ymd(Date.now()) ? '오늘' : d === ymd(y1.getTime()) ? '어제' : '';
+  return `${m}/${dd} (${WD[t.getDay()]})` + (rel ? `<small>${rel}</small>` : '');
+}
+// 그날까지 잰 마지막 몸무게로 하루 권장량
+const recOn = (k, list, d) => { const w = list.find(e => e.baby === k && e.type === 'weight' && e.kg && ymd(e.start) <= d); return w ? recMl(w.kg) : null; };
+function renderStats() {
+  const list = all(), today = ymd(Date.now());
+  const kids = statSel === 'ab' ? ['a', 'b'] : [statSel], one = kids.length === 1;
+  const T = {}; for (const k of kids) T[k] = dayTotals(k, list);
+  const daysAll = [...new Set([today, ...kids.flatMap(k => [...T[k].keys()])])].filter(d => d <= today).sort().reverse();
+  const shown = daysAll.slice(0, statN);
+  $('#statMore').hidden = daysAll.length <= statN;
+  const dash = `<td class="gs">—</td><td>—</td><td>—</td><td>—</td><td>—</td>${one ? '<td>—</td>' : ''}`;
+  const head1 = kids.map(k => `<th colspan="${one ? 6 : 5}" class="kh gs ${k}">${esc(dn(k))}</th>`).join('');
+  const head2 = kids.map(() => `<th class="gs">먹은 양</th><th>수유</th><th>1회 평균</th><th>소변</th><th>대변</th>${one ? '<th>몸무게</th>' : ''}`).join('');
+  // 오늘을 뺀 최근 7일(기록이 있는 날)의 하루 평균
+  const past = {}; let nd = 0;
+  for (const k of kids) { past[k] = [...T[k].values()].filter(s => s.day < today).sort((x, y) => (x.day < y.day ? 1 : -1)).slice(0, 7); nd = Math.max(nd, past[k].length); }
+  const f1 = v => String(Math.round(v * 10) / 10);
+  const avgRow = !nd ? '' : `<tr class="avg"><td class="dc">하루 평균<small>오늘 빼고 최근 ${nd}일</small></td>${kids.map(k => {
+    const p = past[k], n = p.length, sum = f => p.reduce((t, x) => t + x[f], 0);
+    if (!n) return dash;
+    const bt = sum('bottles');
+    return `<td class="gs"><b>${Math.round(sum('ml') / n)}</b>ml</td><td>${f1(sum('feeds') / n)}회</td><td>${bt ? Math.round(sum('ml') / bt) + 'ml' : '—'}</td><td>${f1(sum('pee') / n)}회</td><td>${f1(sum('poo') / n)}회</td>${one ? '<td></td>' : ''}`;
+  }).join('')}</tr>`;
+  const rows = shown.map(d => `<tr><td class="dc">${dayLabel(d)}</td>${kids.map(k => {
+    const s = T[k].get(d);
+    if (!s) return dash;
+    const rec = recOn(k, list, d), a = avgOf(s);
+    const pct = rec && s.ml ? `<small>권장의 ${Math.round(s.ml / rec * 100)}%</small>` : '';
+    const bar = rec && s.ml ? `<span class="bar"><i style="width:${Math.min(100, s.ml / rec * 100).toFixed(0)}%"></i></span>` : '';
+    const notes = [s.breast && `모유 ${s.breast}회`, s.noAmt && `양 모름 ${s.noAmt}회`].filter(Boolean).join(' · ');
+    return `<td class="gs ${k}">${s.feeds ? `<b>${s.ml}</b>ml${pct}${bar}` : '—'}</td><td>${s.feeds}회${notes ? `<small>${notes}</small>` : ''}</td><td>${a != null ? a + 'ml' : '—'}</td><td>${s.pee}회</td><td>${s.poo}회</td>${one ? `<td>${s.kg != null ? s.kg + 'kg' : '—'}</td>` : ''}`;
+  }).join('')}</tr>`).join('');
+  $('#statBody').innerHTML = `<table class="st"><thead><tr><th rowspan="2" class="dc">날짜</th>${head1}</tr><tr>${head2}</tr></thead><tbody>${avgRow}${rows}</tbody></table>`;
+}
+const statSeg = () => document.querySelectorAll('#statSeg [data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === statSel)));
+function openStats() { statN = 14; statSeg(); renderStats(); $('#statSheet').hidden = false; }
+function closeStats() { $('#statSheet').hidden = true; }
+$('#statBtn').addEventListener('click', openStats);
+$('#statClose').addEventListener('click', closeStats);
+$('#statSheet').addEventListener('click', ev => { if (ev.target.id === 'statSheet') closeStats(); });
+$('#statSeg').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (!b) return; statSel = b.dataset.s; statSeg(); renderStats(); });
+$('#statMore').addEventListener('click', () => { statN += 14; renderStats(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeStats(); closeSheet(); $('#cfgSheet').hidden = true; $('#earSheet').hidden = true; closeLeft(); closeKg(); } });
 // 다른 탭에서 설정(이름 등)을 바꾸면 바로 반영
 window.addEventListener('storage', ev => {
   if (ev.key !== CFG_KEY || !ev.newValue) return;
@@ -2112,7 +2232,7 @@ setInterval(() => {
 }, 5000);
 if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = voicesChanged; setInterval(voicesChanged, 30000); }
 
-if (/[?&]debug\b/.test(location.search)) window.__tw = { onHeard, command, all, intentOf, splitEdit, planEdit, recent, tts, ear, autoHeard, bottle, gs, feedFlow, get cfg() { return cfg; } };
+if (/[?&]debug\b/.test(location.search)) window.__tw = { onHeard, command, all, store, makeEntry, dayTotals, statAnswer, renderStats, intentOf, splitEdit, planEdit, recent, tts, ear, autoHeard, bottle, gs, feedFlow, get cfg() { return cfg; } };
 
 /* ---------- start ---------- */
 render();
