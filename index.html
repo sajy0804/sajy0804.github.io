@@ -287,7 +287,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 6 · 분유 대화 기록 · 구글로 계속 듣기</p>
+    <p class="hint" style="margin-top:14px">버전 6.1 · 이름을 영어로 적어도 알아듣기</p>
   </form>
 </div>
 
@@ -324,7 +324,7 @@ const P = (() => {
     [/(^|\s)씨야(?=\s|$)/g, '$1쉬야'], [/태\s*변/g, '대변'], [/본유|군유/g, '분유'], [/또는\s*$/g, ' 똥 ']
   ];
   function norm(raw) {
-    let t = ' ' + String(raw || '').replace(/[,，!?~·]/g, ' ').replace(/(?<!\d)\.|\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    let t = ' ' + String(raw || '').toLowerCase().replace(/[,，!?~·]/g, ' ').replace(/(?<!\d)\.|\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
     for (const [re, to] of FIX) t = t.replace(re, to);
     t = t.replace(/(^|\s)([일이삼사오육칠팔구십백]+)\s*점\s*([영공일이삼사오육칠팔구])(?=\s|도|℃|$)/g,
       (m, sp, a, b) => { const x = sino(a), y = sino(b); return x == null || y == null ? m : sp + x + '.' + y; });
@@ -343,7 +343,7 @@ const P = (() => {
   // 이름·애칭: 설정에 적은 말
   const nameList = (cfg, k) => {
     const n = (cfg && cfg.names) || {}, al = (cfg && cfg.alias) || {}, nk = (cfg && cfg.nick) || {};
-    return [...new Set([n[k], al[k], nk[k]].map(s => String(s || '').split(/[,\s]+/)).flat().map(w => w.trim())
+    return [...new Set([n[k], al[k], nk[k]].map(s => String(s || '').split(/[,\s]+/)).flat().map(w => w.trim().toLowerCase())
       .filter(w => w && !/^(첫째|둘째)$/.test(w)))].sort((x, y) => y.length - x.length);
   };
   function kidRes(cfg) {
@@ -1694,7 +1694,7 @@ function hasWords(c) {
   return s.replace(/[^가-힣a-zA-Z0-9]/g, '').length >= 2;
 }
 function kidWords(k) {
-  const own = [...new Set([cfg.names[k], cfg.nick[k], ...String(cfg.alias[k] || '').split(/[,\s]+/)].map(w => String(w || '').trim()).filter(w => w && !/^(첫째|둘째)$/.test(w)))]
+  const own = [...new Set([cfg.names[k], cfg.nick[k], ...String(cfg.alias[k] || '').split(/[,\s]+/)].map(w => String(w || '').trim().toLowerCase()).filter(w => w && !/^(첫째|둘째)$/.test(w)))]
     .sort((x, y) => y.length - x.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return k === 'a' ? [...own, '첫째', '큰\\s*애', '아들', '오빠'] : [...own, '둘째', '작은\\s*애', '딸(?!꾹)', '여동생', '동생'];
 }
