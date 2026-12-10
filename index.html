@@ -20,7 +20,8 @@
 --a:light-dark(#13716a,#62c9be);--as:light-dark(#dcefeb,#16312e);
 --b:light-dark(#ad4f18,#f4a670);--bs:light-dark(#f7e5d6,#3a2618);
 --btn:light-dark(#1d1b17,#ece7de);--bink:light-dark(#fffdf8,#101214);--warn:light-dark(#a3392a,#ff9d8b);
---go:light-dark(#2f7d32,#7fd483);--wait:light-dark(#a86b00,#f2c24f)}
+--go:light-dark(#2f7d32,#7fd483);--wait:light-dark(#a86b00,#f2c24f);
+--ka:light-dark(#009188,#3db0a5);--kb:light-dark(#ad4f18,#d28752)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -111,6 +112,47 @@ textarea,input[type=text],input[type=number],input[type=datetime-local],select{w
 .st .avg td{background:var(--bg);font-weight:600}
 .st .bar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden;min-width:56px}
 .st .bar i{display:block;height:100%;background:var(--c)}
+.st tbody tr[data-day]{cursor:pointer}.st tr.sel td{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.strow{display:flex;flex-wrap:wrap;gap:8px}.strow .seg{flex:1 1 300px}
+.seg.sm{flex:0 0 auto}.seg.sm button{min-height:36px;padding:0 14px;font-size:14px;white-space:nowrap}
+.ka{--k:var(--ka)}.kb{--k:var(--kb)}
+.chtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-right:auto}
+.lgd span{display:inline-flex;align-items:center;gap:6px}
+.lgd .sw{width:12px;height:12px;border-radius:3px;background:var(--k)}.lgd .now{opacity:.55}
+.lgd .lk{width:16px;border-top:2px solid var(--ink)}
+.chgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.chcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 8px;margin-top:12px}
+.chgrid .chcard{margin:0}.chcard.full{grid-column:1/-1}
+.chcard h4{margin:0;font-size:16px}.chcard .sub{margin:0 0 6px;font-size:13px;color:var(--mute)}.chcard .lgd{margin:0 0 4px}
+@media (max-width:719px){.chgrid{grid-template-columns:minmax(0,1fr)}}
+svg.ch{display:block;font-family:inherit;touch-action:manipulation}
+.ch text{fill:var(--mute);font-size:12px;pointer-events:none;font-variant-numeric:tabular-nums}
+.ch .tk2{font-size:11px}.ch .on{fill:var(--ink);font-weight:700}.ch .val{fill:var(--ink);font-weight:700;font-size:13px}
+.ch .gl,.ch .lane{stroke:var(--line);stroke-width:1}.ch .axis{stroke:var(--mute);stroke-width:1}
+.ch .selb{fill:var(--bg)}.ch .hit{fill:transparent;cursor:pointer}
+.ch .ka{fill:var(--ka)}.ch .kb{fill:var(--kb)}.ch .now{opacity:.55}
+.ch .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ch .ln.ka{fill:none;stroke:var(--ka)}.ch .ln.kb{fill:none;stroke:var(--kb)}
+.ch .dot{stroke:var(--card);stroke-width:2}.ch .rec{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.ch .nowl{stroke:var(--ink);stroke-width:1.5}
+.dsum{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.dsh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dsh b{font-size:18px}.dsh span{font-size:13px;color:var(--mute)}.dsh button{margin-left:auto}
+.dsk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:8px}.dsk+.dsk{border-top:1px solid var(--line);margin-top:8px}
+.dsn{display:flex;align-items:center;gap:6px;font-weight:700;min-width:120px}.dsn i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+.dsk dl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}.dsk dl div{min-width:64px}
+.dsk dt{font-size:12px;color:var(--mute)}.dsk dd{margin:0;font-size:19px;font-weight:700}.dsk dd small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+@media (max-width:560px){.dsk dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;width:100%}.dsk dl div{min-width:0}.dsk dd{font-size:17px}}
+.dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.dnav b{font-size:19px}.dnav span{font-size:13px;color:var(--mute)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.fcol{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.fcol h4{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.fcol h4 i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+.fsum{margin:2px 0 8px;font-size:14px;color:var(--mute)}
+.fseq{list-style:none;margin:0;padding:0 0 0 22px;position:relative}
+.fseq::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--k)}
+.fseq .fd{position:relative;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:4px 0;font-size:17px}
+.fseq .fd::before{content:"";position:absolute;left:-19px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--k);box-shadow:0 0 0 2px var(--card)}
+.fseq .fd time{font-weight:700;min-width:86px;font-variant-numeric:tabular-nums}
+.fseq .gp{font-size:13px;color:var(--mute);padding:1px 0}.fseq .gp.nw{color:var(--ink);font-weight:600}
 .f{display:grid;gap:5px;margin-bottom:11px}
 .f>label,.fl{font-size:13px;color:var(--mute)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -268,10 +310,13 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
 <div class="sheet" id="statSheet" hidden>
   <div class="panel wide" role="dialog" aria-labelledby="statTitle">
     <div class="ph"><h3 id="statTitle">일별 통계</h3><button type="button" class="ghost" id="statClose">닫기</button></div>
-    <div class="seg" id="statSeg"><button type="button" data-s="ab" aria-pressed="true">둘 다</button><button type="button" data-s="a" data-name="a" aria-pressed="false">첫째</button><button type="button" data-s="b" data-name="b" aria-pressed="false">둘째</button></div>
-    <div class="stwrap" id="statBody"></div>
+    <div class="strow">
+      <div class="seg" id="statSeg" role="group" aria-label="아기"><button type="button" data-s="ab" aria-pressed="true">둘 다</button><button type="button" data-s="a" data-name="a" aria-pressed="false">첫째</button><button type="button" data-s="b" data-name="b" aria-pressed="false">둘째</button></div>
+      <div class="seg" id="statView" role="group" aria-label="보기"><button type="button" data-v="chart" aria-pressed="true">그래프</button><button type="button" data-v="day" aria-pressed="false">수유 시간</button><button type="button" data-v="table" aria-pressed="false">표</button></div>
+    </div>
+    <div id="statBody"></div>
     <button class="ghost more" id="statMore" type="button" hidden>이전 날짜 더 보기</button>
-    <p class="hint">하루는 밤 12시에 바뀌어요. 1회 평균은 먹은 양이 적힌 수유로만 계산해요. 말로 "첫째 오늘 얼마나 먹었어"라고 물어봐도 돼요.</p>
+    <p class="hint">막대나 날짜를 누르면 그날을 골라요. 하루는 밤 12시에 바뀌고, 1회 평균은 먹은 양이 적힌 수유로만 계산해요. 말로 "첫째 오늘 얼마나 먹었어"라고 물어봐도 돼요.</p>
   </div>
 </div>
 
@@ -311,7 +356,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 7.1 · 몸무게를 소수점 셋째 자리(그램)까지</p>
+    <p class="hint" style="margin-top:14px">버전 8 · 통계 그래프와 날마다 먹은 시각</p>
   </form>
 </div>
 
@@ -2159,20 +2204,156 @@ $('#csv').addEventListener('click', () => {
   const rows = all().reverse().map(e => [ymd(e.start), hm(e.start), nm(e.baby), TYPES[e.type], e.prepared, e.amount, e.left, e.right, e.type === 'diaper' ? [e.pee && '소변', e.poo && '대변'].filter(Boolean).join('+') : '', e.end ? hm(e.end) : '', e.temp, e.kg, e.note].map(q).join(','));
   download('쌍둥이기록-' + ymd(Date.now()) + '.csv', '﻿' + ['날짜,시각,아기,종류,탄 양(ml),먹은 양(ml),왼쪽(분),오른쪽(분),기저귀,끝난 시각,체온,몸무게(kg),메모', ...rows].join('\r\n'), 'text/csv');
 });
-/* ---------- 일별 통계 화면 ---------- */
-let statSel = 'ab', statN = 14;
+/* ---------- 일별 통계 화면: 그래프 · 수유 시간 · 표 ---------- */
+let statSel = 'ab', statN = 14, statView = 'chart', statDay = null, statRange = 7;
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-function dayLabel(d) {
-  const [, m, dd] = d.split('-').map(Number), t = new Date(+d.slice(0, 4), m - 1, dd);
-  const y1 = new Date(); y1.setDate(y1.getDate() - 1);
-  const rel = d === ymd(Date.now()) ? '오늘' : d === ymd(y1.getTime()) ? '어제' : '';
-  return `${m}/${dd} (${WD[t.getDay()]})` + (rel ? `<small>${rel}</small>` : '');
-}
+const dOf = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd); };   // 그날 0시
+const addDay = (d, n) => { const t = dOf(d); t.setDate(t.getDate() + n); return ymd(t.getTime()); };
+const relDay = d => { const t = ymd(Date.now()); return d === t ? '오늘' : d === addDay(t, -1) ? '어제' : ''; };
+const mdw = d => { const t = dOf(d); return `${t.getMonth() + 1}/${t.getDate()} (${WD[t.getDay()]})`; };
+const dayLabel = d => { const r = relDay(d); return mdw(d) + (r ? `<small>${r}</small>` : ''); };
 // 그날까지 잰 마지막 몸무게로 하루 권장량
 const recOn = (k, list, d) => { const w = list.find(e => e.baby === k && e.type === 'weight' && e.kg && ymd(e.start) <= d); return w ? recMl(w.kg) : null; };
-function renderStats() {
-  const list = all(), today = ymd(Date.now());
-  const kids = statSel === 'ab' ? ['a', 'b'] : [statSel], one = kids.length === 1;
+const kidsSel = () => (statSel === 'ab' ? ['a', 'b'] : [statSel]);
+const firstDay = list => (list.length ? ymd(list[list.length - 1].start) : ymd(Date.now()));   // 목록은 최신 기록이 먼저
+const dayList = (a, b) => { const out = []; for (let t = a; t <= b; t = addDay(t, 1)) out.push(t); return out; };
+function dayFeeds(k, d, list) {
+  const d0 = dOf(d).getTime(), d1 = dOf(addDay(d, 1)).getTime(), lim = Date.now() + 6e5;
+  return list.filter(e => e.baby === k && FEEDS.includes(e.type) && e.start >= d0 && e.start < d1 && e.start <= lim).sort((x, y) => x.start - y.start);
+}
+
+/* 그래프는 화면 폭에 맞춰 계산해서 그린 SVG. 막대 24px 이하, 끝만 둥글게, 눈금은 가는 실선 */
+const fx = v => Math.round(v * 10) / 10;
+const niceStep = (max, n, int) => { const raw = max / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p, st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; return int ? Math.max(1, Math.round(st)) : st; };
+const barPath = (x, b, w, h) => { if (h <= 0) return ''; const r = Math.min(4, h, w / 2); return `M${fx(x)} ${fx(b)}V${fx(b - h + r)}Q${fx(x)} ${fx(b - h)} ${fx(x + r)} ${fx(b - h)}H${fx(x + w - r)}Q${fx(x + w)} ${fx(b - h)} ${fx(x + w)} ${fx(b - h + r)}V${fx(b)}Z`; };
+function frame({ days, W, H, vmax, int, sel }) {   // 눈금, 날짜, 고른 날 띠
+  const L = 40, R = 8, T = 22, B = 36, pw = W - L - R, ph = H - T - B, n = days.length, band = pw / n;
+  const step = niceStep(Math.max(vmax, int ? 3 : 10), 4, int), top = Math.ceil(Math.max(vmax, step) / step) * step;
+  const y = v => T + ph - v / top * ph, cx = i => L + band * (i + 0.5), si = days.indexOf(sel);
+  let back = si < 0 ? '' : `<rect class="selb" x="${fx(L + band * si + 1)}" y="2" width="${fx(band - 2)}" height="${H - 4}" rx="8"/>`;
+  for (let v = 0; v <= top + 1e-9; v += step) back += `<line class="gl" x1="${L}" x2="${W - R}" y1="${fx(y(v))}" y2="${fx(y(v))}"/><text class="tk" x="${L - 6}" y="${fx(y(v) + 4)}" text-anchor="end">${fx(v)}</text>`;
+  back += `<line class="axis" x1="${L}" x2="${W - R}" y1="${fx(T + ph)}" y2="${fx(T + ph)}"/>`;
+  const every = Math.max(1, Math.ceil(36 / band));   // 좁으면 날짜 글자를 건너뛰어 겹치지 않게
+  let xl = '';
+  days.forEach((d, i) => {
+    const on = i === si;
+    if (!on && ((n - 1 - i) % every || (si >= 0 && Math.abs(i - si) < every))) return;
+    const t = dOf(d);
+    xl += `<text class="tk${on ? ' on' : ''}" x="${fx(cx(i))}" y="${H - 19}" text-anchor="middle">${t.getMonth() + 1}/${t.getDate()}</text><text class="tk2${on ? ' on' : ''}" x="${fx(cx(i))}" y="${H - 4}" text-anchor="middle">${relDay(d) || WD[t.getDay()]}</text>`;
+  });
+  return { L, band, y, cx, si, back, xl, base: T + ph };
+}
+const dayGroup = (d, tip, x, w, y, h, marks) => `<g class="dg" data-day="${d}"><title>${esc(tip)}</title><rect class="hit" x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"/>${marks}</g>`;
+function colChart({ days, series, W, H, int, sel, today, tip, aria }) {
+  const vmax = Math.max(0, ...series.flatMap(s => s.v.concat(s.rec || []).filter(x => x != null)));
+  const F = frame({ days, W, H, vmax, int, sel }), ns = series.length;
+  const bw = Math.max(5, Math.min(24, (F.band * 0.7 - (ns - 1) * 2) / ns)), gw = ns * bw + (ns - 1) * 2, lbl = ns === 1 ? bw >= 10 : bw >= 20;
+  let g = '', vals = '';
+  days.forEach((d, i) => {
+    let m = '';
+    series.forEach((s, j) => {
+      const v = s.v[i], r = s.rec ? s.rec[i] : null, x = F.cx(i) - gw / 2 + j * (bw + 2);
+      if (v == null) return;
+      m += `<path class="bar k${s.k}${d === today ? ' now' : ''}" d="${barPath(x, F.base, bw, F.base - F.y(v))}"/>`;
+      if (r) m += `<line class="rec" x1="${fx(x - 3)}" x2="${fx(x + bw + 3)}" y1="${fx(F.y(r))}" y2="${fx(F.y(r))}"/>`;
+      if (i === F.si && lbl) vals += `<text class="val" x="${fx(x + bw / 2)}" y="${fx((r && Math.abs(F.y(r) - F.y(v)) < 18 ? Math.min(F.y(r), F.y(v)) : F.y(v)) - 6)}" text-anchor="middle">${v}</text>`;
+    });
+    g += dayGroup(d, tip(d), F.L + F.band * i, F.band, 0, H, m);
+  });
+  return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${F.back}${g}${vals}${F.xl}</svg>`;
+}
+function lineChart({ days, series, W, H, sel, tip, aria }) {
+  const vmax = Math.max(0, ...series.flatMap(s => s.v.filter(x => x != null)));
+  const F = frame({ days, W, H, vmax, int: false, sel });
+  let lines = '', g = '', vals = '';
+  series.forEach(s => {
+    let p = '', pen = false;
+    s.v.forEach((v, i) => { if (v == null) { pen = false; return; } p += `${pen ? 'L' : 'M'}${fx(F.cx(i))} ${fx(F.y(v))}`; pen = true; });
+    if (p) lines += `<path class="ln k${s.k}" d="${p}"/>`;
+  });
+  days.forEach((d, i) => g += dayGroup(d, tip(d), F.L + F.band * i, F.band, 0, H, series.map(s => (s.v[i] == null ? '' : `<circle class="dot k${s.k}" cx="${fx(F.cx(i))}" cy="${fx(F.y(s.v[i]))}" r="4"/>`)).join('')));
+  if (F.si >= 0) {   // 고른 날 값: 큰 값은 점 위, 작은 값은 점 아래
+    const end = F.si > days.length / 2;
+    series.map(s => s.v[F.si]).filter(v => v != null).sort((x, y) => y - x).forEach((v, j) => vals += `<text class="val" x="${fx(F.cx(F.si) + (end ? -9 : 9))}" y="${fx(F.y(v) + (j ? 17 : -9))}" text-anchor="${end ? 'end' : 'start'}">${v}</text>`);
+  }
+  return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${F.back}${lines}${g}${vals}${F.xl}</svg>`;
+}
+// 날마다 먹은 시각: 한 줄이 하루(0시~24시), 점 하나가 한 번 먹은 때
+function rasterChart({ days, kids, list, W, sel }) {
+  const L = 96, R = 14, T = 8, B = 26, lane = 18, gap = 10, rh = kids.length * lane + gap, H = T + days.length * rh + B, pw = W - L - R;
+  const x = m => L + m / 1440 * pw, now = Date.now(), today = ymd(now), lstep = pw < 330 ? 6 : 3;
+  let back = '', g = '';
+  for (let h = 0; h <= 24; h += 3) {
+    back += `<line class="gl" x1="${fx(x(h * 60))}" x2="${fx(x(h * 60))}" y1="${T - 4}" y2="${H - B}"/>`;
+    if (h % lstep === 0) back += `<text class="tk" x="${fx(x(h * 60))}" y="${H - 8}" text-anchor="${h ? (h === 24 ? 'end' : 'middle') : 'start'}">${h}시</text>`;
+  }
+  days.forEach((d, i) => {
+    const y0 = T + i * rh, on = d === sel, d0 = dOf(d).getTime();
+    if (on) back = `<rect class="selb" x="2" y="${fx(y0 - gap / 2 + 1)}" width="${W - 4}" height="${rh - 2}" rx="8"/>` + back;
+    let m = `<text class="tk${on ? ' on' : ''}" x="8" y="${fx(y0 + (rh - gap) / 2 + 4)}">${mdw(d)}</text>`;
+    kids.forEach((k, j) => {
+      const cy = y0 + j * lane + lane / 2;
+      m += `<line class="lane" x1="${L}" x2="${W - R}" y1="${fx(cy)}" y2="${fx(cy)}"/>`;
+      for (const e of dayFeeds(k, d, list)) m += `<circle class="dot k${k}" cx="${fx(x((e.start - d0) / 6e4))}" cy="${fx(cy)}" r="5"><title>${esc(nm(k))} · ${hm(e.start)} · ${esc(describe(e))}</title></circle>`;
+    });
+    if (d === today) { const xx = fx(x((now - d0) / 6e4)); m += `<line class="nowl" x1="${xx}" x2="${xx}" y1="${fx(y0 - 3)}" y2="${fx(y0 + rh - gap + 3)}"/>`; }
+    g += dayGroup(d, mdw(d) + ' 수유 순서 보기', 0, W, y0 - gap / 2, rh, m);
+  });
+  return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="날마다 먹은 시각">${back}${g}</svg>`;
+}
+// 고른 날의 수유를 차례대로, 사이 간격과 함께
+function feedSeq(k, d, list) {
+  const now = Date.now(), feeds = dayFeeds(k, d, list), s = dayTotals(k, list).get(d), a = avgOf(s);
+  const d0 = dOf(d).getTime(), prev = list.find(e => e.baby === k && FEEDS.includes(e.type) && e.start < d0);
+  const gaps = feeds.slice(1).map((f, i) => (f.start - feeds[i].start) / 6e4);
+  const sum = !feeds.length ? '수유 기록이 없어요' : [`${feeds.length}회`, s && s.ml ? `${s.ml}ml` : '', a != null ? `1회 평균 ${a}ml` : '', gaps.length ? `평균 간격 ${dur(gaps.reduce((x, y) => x + y, 0) / gaps.length)}` : ''].filter(Boolean).join(' · ');
+  let li = '';
+  if (feeds.length && prev) li += `<li class="gp">${ymd(prev.start) === addDay(d, -1) ? '전날' : mdw(ymd(prev.start))} ${hm(prev.start)} 수유에서 ${dur((feeds[0].start - prev.start) / 6e4)}</li>`;
+  feeds.forEach((f, i) => { if (i) li += `<li class="gp">${dur(gaps[i - 1])}</li>`; li += `<li class="fd"><time>${hm(f.start)}</time><span>${esc(describe(f))}</span></li>`; });
+  if (feeds.length && d === ymd(now)) li += `<li class="gp nw">지금까지 ${dur((now - feeds[feeds.length - 1].start) / 6e4)}</li>`;
+  return `<section class="fcol k${k}"><h4><i></i>${esc(dn(k))}</h4><p class="fsum">${sum}</p>${li ? `<ol class="fseq">${li}</ol>` : ''}</section>`;
+}
+function daySummary(d, kids, list) {
+  const r = relDay(d);
+  const rows = kids.map(k => {
+    const s = dayTotals(k, list).get(d), rec = recOn(k, list, d), a = avgOf(s);
+    const cells = !s ? '' : [['먹은 양', s.feeds ? s.ml + 'ml' : '—', rec && s.ml ? `권장의 ${Math.round(s.ml / rec * 100)}%` : ''], ['수유', s.feeds + '회'], ['1회 평균', a != null ? a + 'ml' : '—'], ['소변', s.pee + '회'], ['대변', s.poo + '회']]
+      .map(([l, v, sub]) => `<div><dt>${l}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`).join('');
+    return `<div class="dsk k${k}"><div class="dsn"><i></i>${esc(dn(k))}</div>${cells ? `<dl>${cells}</dl>` : '<span class="fsum">기록이 없어요</span>'}</div>`;
+  }).join('');
+  return `<section class="dsum"><div class="dsh"><b>${mdw(d)}</b>${r ? `<span>${r}</span>` : ''}<button type="button" class="ghost" data-go="day">이 날 수유 시간 보기 →</button></div>${rows}</section>`;
+}
+function statCharts(list, kids, W) {
+  const today = ymd(Date.now()), first = firstDay(list);
+  let end = today, start = addDay(end, -(statRange - 1));
+  if (start < first) start = first;
+  if (statDay < start) { start = statDay; end = addDay(start, statRange - 1); if (end > today) end = today; }
+  const days = dayList(start, end), T = {};
+  for (const k of kids) T[k] = dayTotals(k, list);
+  const ser = (f, rec) => kids.map(k => ({ k, v: days.map(d => { const s = T[k].get(d); return s ? f(s) : null; }), rec: rec ? days.map(d => recOn(k, list, d)) : null }));
+  const tip = (f, unit) => d => mdw(d) + ' · ' + kids.map(k => { const s = T[k].get(d); if (!s) return nm(k) + ' 기록 없음'; const v = f(s); return nm(k) + ' ' + (v == null ? '—' : v + unit); }).join(' · ');
+  const full = W - 30, half = W >= 720 ? Math.floor((W - 12) / 2) - 30 : full, c = { days, sel: statDay, today };
+  const fMl = s => (s.feeds ? s.ml : 0), ml = ser(fMl, true), hasRec = ml.some(x => x.rec.some(Boolean));
+  const legend = `<div class="lgd">${kids.length > 1 ? kids.map(k => `<span><i class="sw k${k}"></i>${esc(dn(k))}</span>`).join('') : ''}${hasRec ? '<span><i class="lk"></i>권장량</span>' : ''}<span><i class="sw k${kids[0]} now"></i>오늘 (아직 하루가 안 끝남)</span></div>`;
+  const range = `<div class="seg sm" role="group" aria-label="기간">${[7, 14].map(r => `<button type="button" data-r="${r}" aria-pressed="${statRange === r}">${r}일</button>`).join('')}</div>`;
+  const card = (title, sub, svg, cls) => `<section class="chcard${cls ? ' ' + cls : ''}"><h4>${title}</h4><p class="sub">${sub}</p>${svg}</section>`;
+  const cnt = (title, f) => card(title, '회', colChart({ ...c, series: ser(f), W: half, H: 190, int: true, tip: tip(f, '회'), aria: '날짜별 ' + title }));
+  return `<div class="chtop">${legend}${range}</div>` + daySummary(statDay, kids, list) + '<div class="chgrid">' +
+    card('하루 먹은 양', 'ml · 막대를 누르면 그날 숫자를 위에 보여 줘요', colChart({ ...c, series: ml, W: full, H: 240, int: false, tip: tip(fMl, 'ml'), aria: '날짜별 하루 먹은 양' }), 'full') +
+    card('1회 평균 수유량', 'ml', lineChart({ ...c, series: ser(s => avgOf(s)), W: half, H: 190, tip: tip(s => avgOf(s), 'ml'), aria: '날짜별 1회 평균 수유량' })) +
+    cnt('수유 횟수', s => s.feeds) + cnt('소변 횟수', s => s.pee) + cnt('대변 횟수', s => s.poo) + '</div>';
+}
+function statDayView(list, kids, W) {
+  const today = ymd(Date.now()), first = firstDay(list), d = statDay, r = relDay(d);
+  let end = addDay(d, 3); if (end > today) end = today;
+  let start = addDay(end, -6); if (start < first) start = first; if (start > d) start = d;
+  const nav = `<div class="dnav"><button type="button" class="ghost" data-step="-1"${d <= first ? ' disabled' : ''}>◀ 전날</button><b>${mdw(d)}</b>${r ? `<span>${r}</span>` : ''}<button type="button" class="ghost" data-step="1"${d >= today ? ' disabled' : ''}>다음날 ▶</button>${d !== today ? '<button type="button" class="ghost" data-step="0">오늘</button>' : ''}</div>`;
+  const legend = kids.length > 1 ? `<div class="lgd">${kids.map(k => `<span><i class="sw k${k}"></i>${esc(dn(k))}</span>`).join('')}<span>날짜마다 위 줄이 ${esc(nm('a'))}, 아래 줄이 ${esc(nm('b'))}</span></div>` : '';
+  return nav + `<section class="chcard"><h4>날마다 먹은 시각</h4><p class="sub">점 하나가 한 번 먹은 때예요. 날짜 줄을 누르면 그날 순서를 아래에 보여 줘요.</p>${legend}${rasterChart({ days: dayList(start, end), kids, list, W: W - 30, sel: d })}</section>` +
+    `<div class="fgrid">${kids.map(k => feedSeq(k, d, list)).join('')}</div>`;
+}
+function statTable(list, kids) {
+  const today = ymd(Date.now()), one = kids.length === 1;
   const T = {}; for (const k of kids) T[k] = dayTotals(k, list);
   const daysAll = [...new Set([today, ...kids.flatMap(k => [...T[k].keys()])])].filter(d => d <= today).sort().reverse();
   const shown = daysAll.slice(0, statN);
@@ -2190,7 +2371,7 @@ function renderStats() {
     const bt = sum('bottles');
     return `<td class="gs"><b>${Math.round(sum('ml') / n)}</b>ml</td><td>${f1(sum('feeds') / n)}회</td><td>${bt ? Math.round(sum('ml') / bt) + 'ml' : '—'}</td><td>${f1(sum('pee') / n)}회</td><td>${f1(sum('poo') / n)}회</td>${one ? '<td></td>' : ''}`;
   }).join('')}</tr>`;
-  const rows = shown.map(d => `<tr><td class="dc">${dayLabel(d)}</td>${kids.map(k => {
+  const rows = shown.map(d => `<tr data-day="${d}"${d === statDay ? ' class="sel"' : ''}><td class="dc">${dayLabel(d)}</td>${kids.map(k => {
     const s = T[k].get(d);
     if (!s) return dash;
     const rec = recOn(k, list, d), a = avgOf(s);
@@ -2199,16 +2380,37 @@ function renderStats() {
     const notes = [s.breast && `모유 ${s.breast}회`, s.noAmt && `양 모름 ${s.noAmt}회`].filter(Boolean).join(' · ');
     return `<td class="gs ${k}">${s.feeds ? `<b>${s.ml}</b>ml${pct}${bar}` : '—'}</td><td>${s.feeds}회${notes ? `<small>${notes}</small>` : ''}</td><td>${a != null ? a + 'ml' : '—'}</td><td>${s.pee}회</td><td>${s.poo}회</td>${one ? `<td>${s.kg != null ? s.kg + 'kg' : '—'}</td>` : ''}`;
   }).join('')}</tr>`).join('');
-  $('#statBody').innerHTML = `<table class="st"><thead><tr><th rowspan="2" class="dc">날짜</th>${head1}</tr><tr>${head2}</tr></thead><tbody>${avgRow}${rows}</tbody></table>`;
+  return `<div class="stwrap"><table class="st"><thead><tr><th rowspan="2" class="dc">날짜</th>${head1}</tr><tr>${head2}</tr></thead><tbody>${avgRow}${rows}</tbody></table></div>`;
+}
+function renderStats() {
+  const list = all(), body = $('#statBody'), today = ymd(Date.now());
+  if (!statDay || statDay > today) statDay = today;
+  const W = Math.max(300, Math.floor(body.getBoundingClientRect().width || 0));
+  $('#statMore').hidden = true;
+  body.innerHTML = statView === 'chart' ? statCharts(list, kidsSel(), W) : statView === 'day' ? statDayView(list, kidsSel(), W) : statTable(list, kidsSel());
 }
 const statSeg = () => document.querySelectorAll('#statSeg [data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === statSel)));
-function openStats() { statN = 14; statSeg(); renderStats(); $('#statSheet').hidden = false; }
+const viewSeg = () => document.querySelectorAll('#statView [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === statView)));
+function openStats(view) { statN = 14; statView = typeof view === 'string' ? view : 'chart'; statDay = ymd(Date.now()); statSeg(); viewSeg(); $('#statSheet').hidden = false; renderStats(); }
 function closeStats() { $('#statSheet').hidden = true; }
-$('#statBtn').addEventListener('click', openStats);
+$('#statBtn').addEventListener('click', () => openStats());
 $('#statClose').addEventListener('click', closeStats);
 $('#statSheet').addEventListener('click', ev => { if (ev.target.id === 'statSheet') closeStats(); });
 $('#statSeg').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (!b) return; statSel = b.dataset.s; statSeg(); renderStats(); });
+$('#statView').addEventListener('click', ev => { const b = ev.target.closest('[data-v]'); if (!b) return; statView = b.dataset.v; viewSeg(); renderStats(); });
 $('#statMore').addEventListener('click', () => { statN += 14; renderStats(); });
+$('#statBody').addEventListener('click', ev => {
+  const t = ev.target, today = ymd(Date.now());
+  const rg = t.closest('[data-r]'), st = t.closest('[data-step]'), go = t.closest('[data-go]'), dy = t.closest('[data-day]');
+  if (rg) statRange = +rg.dataset.r;
+  else if (st) { const n = +st.dataset.step, f = firstDay(all()); statDay = n ? addDay(statDay, n) : today; if (statDay > today) statDay = today; if (statDay < f) statDay = f; }
+  else if (go) { statView = go.dataset.go; viewSeg(); }
+  else if (dy) { statDay = dy.dataset.day; if (statView === 'table') { statView = 'day'; viewSeg(); } }
+  else return;
+  renderStats();
+});
+let statRsz = 0;
+window.addEventListener('resize', () => { clearTimeout(statRsz); statRsz = setTimeout(() => { if (!$('#statSheet').hidden) renderStats(); }, 200); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeStats(); closeSheet(); $('#cfgSheet').hidden = true; $('#earSheet').hidden = true; closeLeft(); closeKg(); } });
 // 다른 탭에서 설정(이름 등)을 바꾸면 바로 반영
 window.addEventListener('storage', ev => {
