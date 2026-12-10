@@ -356,7 +356,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 8 · 통계 그래프와 날마다 먹은 시각</p>
+    <p class="hint" style="margin-top:14px">버전 8.1 · 먹은 시각을 날짜별 세로 칸으로</p>
   </form>
 </div>
 
@@ -2278,26 +2278,23 @@ function lineChart({ days, series, W, H, sel, tip, aria }) {
   }
   return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${F.back}${lines}${g}${vals}${F.xl}</svg>`;
 }
-// 날마다 먹은 시각: 한 줄이 하루(0시~24시), 점 하나가 한 번 먹은 때
+// 날마다 먹은 시각: 한 칸이 하루(위 0시 → 아래 24시), 점 하나가 한 번 먹은 때. 두 아이면 칸 안 왼쪽 줄이 첫째, 오른쪽 줄이 둘째
 function rasterChart({ days, kids, list, W, sel }) {
-  const L = 96, R = 14, T = 8, B = 26, lane = 18, gap = 10, rh = kids.length * lane + gap, H = T + days.length * rh + B, pw = W - L - R;
-  const x = m => L + m / 1440 * pw, now = Date.now(), today = ymd(now), lstep = pw < 330 ? 6 : 3;
+  const L = 46, R = 8, T = 40, B = 12, ph = W < 560 ? 384 : 432, H = T + ph + B, pw = W - L - R, n = days.length, cw = pw / n;
+  const y = m => T + m / 1440 * ph, now = Date.now(), today = ymd(now), off = kids.length > 1 ? Math.min(cw / 4, 14) : 0;
   let back = '', g = '';
-  for (let h = 0; h <= 24; h += 3) {
-    back += `<line class="gl" x1="${fx(x(h * 60))}" x2="${fx(x(h * 60))}" y1="${T - 4}" y2="${H - B}"/>`;
-    if (h % lstep === 0) back += `<text class="tk" x="${fx(x(h * 60))}" y="${H - 8}" text-anchor="${h ? (h === 24 ? 'end' : 'middle') : 'start'}">${h}시</text>`;
-  }
+  for (let h = 0; h <= 24; h += 3) back += `<line class="gl" x1="${L}" x2="${W - R}" y1="${fx(y(h * 60))}" y2="${fx(y(h * 60))}"/><text class="tk" x="${L - 6}" y="${fx(y(h * 60) + 4)}" text-anchor="end">${h}시</text>`;
   days.forEach((d, i) => {
-    const y0 = T + i * rh, on = d === sel, d0 = dOf(d).getTime();
-    if (on) back = `<rect class="selb" x="2" y="${fx(y0 - gap / 2 + 1)}" width="${W - 4}" height="${rh - 2}" rx="8"/>` + back;
-    let m = `<text class="tk${on ? ' on' : ''}" x="8" y="${fx(y0 + (rh - gap) / 2 + 4)}">${mdw(d)}</text>`;
+    const x0 = L + cw * i, cx = x0 + cw / 2, on = d === sel, d0 = dOf(d).getTime(), t = dOf(d);
+    if (on) back = `<rect class="selb" x="${fx(x0 + 1)}" y="2" width="${fx(cw - 2)}" height="${H - 4}" rx="8"/>` + back;
+    let m = `<text class="tk${on ? ' on' : ''}" x="${fx(cx)}" y="15" text-anchor="middle">${t.getMonth() + 1}/${t.getDate()}</text><text class="tk2${on ? ' on' : ''}" x="${fx(cx)}" y="30" text-anchor="middle">${relDay(d) || WD[t.getDay()]}</text>`;
     kids.forEach((k, j) => {
-      const cy = y0 + j * lane + lane / 2;
-      m += `<line class="lane" x1="${L}" x2="${W - R}" y1="${fx(cy)}" y2="${fx(cy)}"/>`;
-      for (const e of dayFeeds(k, d, list)) m += `<circle class="dot k${k}" cx="${fx(x((e.start - d0) / 6e4))}" cy="${fx(cy)}" r="5"><title>${esc(nm(k))} · ${hm(e.start)} · ${esc(describe(e))}</title></circle>`;
+      const lx = cx + (j ? off : -off);
+      m += `<line class="lane" x1="${fx(lx)}" x2="${fx(lx)}" y1="${T}" y2="${T + ph}"/>`;
+      for (const e of dayFeeds(k, d, list)) m += `<circle class="dot k${k}" cx="${fx(lx)}" cy="${fx(y((e.start - d0) / 6e4))}" r="5"><title>${esc(nm(k))} · ${hm(e.start)} · ${esc(describe(e))}</title></circle>`;
     });
-    if (d === today) { const xx = fx(x((now - d0) / 6e4)); m += `<line class="nowl" x1="${xx}" x2="${xx}" y1="${fx(y0 - 3)}" y2="${fx(y0 + rh - gap + 3)}"/>`; }
-    g += dayGroup(d, mdw(d) + ' 수유 순서 보기', 0, W, y0 - gap / 2, rh, m);
+    if (d === today) { const yy = fx(y((now - d0) / 6e4)); m += `<line class="nowl" x1="${fx(x0 + 4)}" x2="${fx(x0 + cw - 4)}" y1="${yy}" y2="${yy}"/>`; }
+    g += dayGroup(d, mdw(d) + ' 수유 순서 보기', x0, cw, 0, H, m);
   });
   return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="날마다 먹은 시각">${back}${g}</svg>`;
 }
@@ -2348,8 +2345,8 @@ function statDayView(list, kids, W) {
   let end = addDay(d, 3); if (end > today) end = today;
   let start = addDay(end, -6); if (start < first) start = first; if (start > d) start = d;
   const nav = `<div class="dnav"><button type="button" class="ghost" data-step="-1"${d <= first ? ' disabled' : ''}>◀ 전날</button><b>${mdw(d)}</b>${r ? `<span>${r}</span>` : ''}<button type="button" class="ghost" data-step="1"${d >= today ? ' disabled' : ''}>다음날 ▶</button>${d !== today ? '<button type="button" class="ghost" data-step="0">오늘</button>' : ''}</div>`;
-  const legend = kids.length > 1 ? `<div class="lgd">${kids.map(k => `<span><i class="sw k${k}"></i>${esc(dn(k))}</span>`).join('')}<span>날짜마다 위 줄이 ${esc(nm('a'))}, 아래 줄이 ${esc(nm('b'))}</span></div>` : '';
-  return nav + `<section class="chcard"><h4>날마다 먹은 시각</h4><p class="sub">점 하나가 한 번 먹은 때예요. 날짜 줄을 누르면 그날 순서를 아래에 보여 줘요.</p>${legend}${rasterChart({ days: dayList(start, end), kids, list, W: W - 30, sel: d })}</section>` +
+  const legend = kids.length > 1 ? `<div class="lgd">${kids.map(k => `<span><i class="sw k${k}"></i>${esc(dn(k))}</span>`).join('')}<span>날짜마다 왼쪽 줄이 ${esc(nm('a'))}, 오른쪽 줄이 ${esc(nm('b'))}</span></div>` : '';
+  return nav + `<section class="chcard"><h4>날마다 먹은 시각</h4><p class="sub">점 하나가 한 번 먹은 때예요. 날짜 칸을 누르면 그날 순서를 아래에 보여 줘요.</p>${legend}${rasterChart({ days: dayList(start, end), kids, list, W: W - 30, sel: d })}</section>` +
     `<div class="fgrid">${kids.map(k => feedSeq(k, d, list)).join('')}</div>`;
 }
 function statTable(list, kids) {
