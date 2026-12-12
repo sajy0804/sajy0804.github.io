@@ -414,7 +414,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 9 · 다른 휴대폰과 함께 쓰기</p>
+    <p class="hint" style="margin-top:14px">버전 9.1 · 태블릿 설정 링크 한 번으로 연결</p>
   </form>
 </div>
 
@@ -2648,6 +2648,12 @@ async function syncRun(periodic) {
   }
 }
 function syncStart() {
+  if (sync.hostDb) {   // 태블릿 설정 링크: 기록을 다 읽은 뒤에 연결하고 바로 QR을 띄운다
+    const db = sync.hostDb; sync.hostDb = null;
+    if (sync.on && sync.db === db) { renderSyncUI(); openQr(); }
+    else if (sync.on) toast('이미 다른 저장소와 함께 쓰는 중이에요. 설정에서 확인해 주세요');
+    else { syncConnect(db).then(ok => { if (ok) openQr(); }); return; }
+  }
   if (sync.on && sync.joined) {   // 방금 링크로 연결한 기기
     sync.joined = false;
     const mine = all();
@@ -2660,23 +2666,26 @@ function syncStart() {
   sync.want = { r: true, b: true, c: true };
   syncStream(); syncSoon(50);
 }
-async function syncConnect() {
-  const err = $('#syncErr'), db = normDb($('#cDb').value);
-  const say = t => { err.textContent = t; err.hidden = !t; };
+async function syncConnect(input) {
+  const err = $('#syncErr'), db = normDb(typeof input === 'string' ? input : $('#cDb').value);
+  const say = t => { err.textContent = t; err.hidden = !t; if (t && $('#cfgSheet').hidden && !/중이에요/.test(t)) toast(t); };
   if (!db) return say('주소가 맞지 않아요. Realtime Database의 데이터 탭 맨 위에 있는 https:// 주소를 그대로 붙여 넣어 주세요.');
   say('연결하는 중이에요…');
   Object.assign(sync, { on: true, db, fam: newFam(), guest: false, name: sync.name || '태블릿', since: 0, pend: {}, bAt: 0, cAt: 0, bDirty: 0, cDirty: 0, retry: 0 });
   try { await fb('PATCH', '', { c: cfgWire(), 's/c': SV }); }
   catch (e) {
     Object.assign(sync, { on: false, db: '', fam: '' }); saveSync(); renderSyncUI();
-    return say(e.status === 401 || e.status === 403 ? '저장소가 잠겨 있어요. 만드는 방법 5번처럼 규칙을 붙여 넣고 게시했는지 확인해 주세요.' : '저장소에 연결하지 못했어요. 주소와 인터넷을 확인해 주세요.');
+    say(e.status === 401 || e.status === 403 ? '저장소가 잠겨 있어요. 만드는 방법 5번처럼 규칙을 붙여 넣고 게시했는지 확인해 주세요.' : '저장소에 연결하지 못했어요. 주소와 인터넷을 확인해 주세요.');
+    return false;
   }
   say('');
   for (const e of all()) sync.pend[e.id] = Object.assign({}, e);   // 지금까지의 기록을 모두 올린다
   if (bottle.a || bottle.b) sync.bDirty = 1;
   saveSync(); syncStart();
   toast('연결했어요. 지금까지 기록을 올리고 있어요');
+  return true;
 }
+function openQr() { $('#qrBox').innerHTML = qrSvg(joinLink()); $('#cfgSheet').hidden = true; $('#qrSheet').hidden = false; }
 function syncOff() {
   if (!confirm('이 기기의 함께 쓰기를 끊을까요? 지금까지의 기록은 이 기기에 그대로 남아요.')) return;
   clearTimeout(sync.timer); try { if (sync.es) sync.es.close(); } catch (_) {}
@@ -2712,17 +2721,26 @@ async function shareLink() {
 $('#syncRules').textContent = SYNC_RULES;
 $('#syncHowBtn').addEventListener('click', () => { $('#syncHow').hidden = !$('#syncHow').hidden; });
 $('#syncRulesCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(SYNC_RULES); toast('규칙을 복사했어요'); } catch (_) { toast('규칙 글을 길게 눌러 복사해 주세요'); } });
-$('#syncGo').addEventListener('click', syncConnect);
+$('#syncGo').addEventListener('click', () => syncConnect());
 $('#syncOffBtn').addEventListener('click', syncOff);
 $('#syncShare').addEventListener('click', shareLink);
 $('#qrShare').addEventListener('click', shareLink);
-$('#syncQrBtn').addEventListener('click', () => { $('#qrBox').innerHTML = qrSvg(joinLink()); $('#cfgSheet').hidden = true; $('#qrSheet').hidden = false; });
+$('#syncQrBtn').addEventListener('click', openQr);
 $('#qrClose').addEventListener('click', () => { $('#qrSheet').hidden = true; });
 $('#qrSheet').addEventListener('click', ev => { if (ev.target.id === 'qrSheet') $('#qrSheet').hidden = true; });
 $('#joinOk').addEventListener('click', () => { $('#joinSheet').hidden = true; });
 $('#cDev').addEventListener('change', () => { sync.name = $('#cDev').value.trim().slice(0, 12); saveSync(); toast('이 기기 이름을 저장했어요'); });
 window.addEventListener('online', () => syncSoon(100));
+window.addEventListener('storage', ev => { if (ev.key !== SYNC_KEY || sync.on) return; try { const v = JSON.parse(ev.newValue || 'null'); if (v && v.db && v.fam) location.reload(); } catch (_) {} });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(100); });
+(function applyHostLink() {
+  if (!/^#host(?:&|$)/.test(location.hash)) return;
+  if (/KAKAOTALK/i.test(navigator.userAgent)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); return; }
+  const d = new URLSearchParams(location.hash.slice(6)).get('d') || '', db = normDb(/^https?:\/\//.test(d) ? d : 'https://' + d);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+  if (!db) { setTimeout(() => toast('저장소 링크가 맞지 않아요'), 400); return; }
+  sync.hostDb = db;
+})();
 // 링크로 들어온 휴대폰: 저장소와 가족 코드를 이 기기에 저장한다
 (function applyJoinLink() {
   if (!/^#join(?:&|$)/.test(location.hash)) return;
