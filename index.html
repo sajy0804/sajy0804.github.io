@@ -414,7 +414,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--a)}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 9.1 · 태블릿 설정 링크 한 번으로 연결</p>
+    <p class="hint" style="margin-top:14px">버전 9.2 · 태블릿 설정 링크 한 번으로 연결</p>
   </form>
 </div>
 
@@ -2652,6 +2652,7 @@ function syncStart() {
     const db = sync.hostDb; sync.hostDb = null;
     if (sync.on && sync.db === db) { renderSyncUI(); openQr(); }
     else if (sync.on) toast('이미 다른 저장소와 함께 쓰는 중이에요. 설정에서 확인해 주세요');
+    else if (!all().length && !confirm('이 브라우저에는 아직 기록이 없어요.\n기록이 있는 태블릿의 크롬에서 연 게 맞나요?\n확인을 누르면 여기서 새로 시작해요.')) toast('기록이 있는 태블릿의 크롬에서 링크를 열어 주세요');
     else { syncConnect(db).then(ok => { if (ok) openQr(); }); return; }
   }
   if (sync.on && sync.joined) {   // 방금 링크로 연결한 기기
