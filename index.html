@@ -121,11 +121,11 @@ textarea,input[type=text],input[type=number],input[type=datetime-local],select{w
 .chgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .chcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 8px;margin-top:12px}
 .chgrid .chcard{margin:0}.chcard.full{grid-column:1/-1}
-.chcard h4{margin:0;font-size:16px}.chcard .sub{margin:0 0 6px;font-size:13px;color:var(--mute)}.chcard .lgd{margin:0 0 4px}
+.chcard h4{margin:0;font-size:16px}.chh{display:flex;align-items:center;gap:8px}.chh h4{flex:1}.pastb{min-height:40px;padding:0 14px;font-size:14px;font-weight:600}.chcard .sub{margin:0 0 6px;font-size:13px;color:var(--mute)}.chcard .lgd{margin:0 0 4px}
 @media (max-width:719px){.chgrid{grid-template-columns:minmax(0,1fr)}}
 svg.ch{display:block;font-family:inherit;touch-action:manipulation}
 .ch text{fill:var(--mute);font-size:12px;pointer-events:none;font-variant-numeric:tabular-nums}
-.ch .tk2{font-size:11px}.ch .on{fill:var(--ink);font-weight:700}.ch .val{fill:var(--ink);font-weight:700;font-size:13px}
+.ch .tk2{font-size:11px}.ch .on{fill:var(--ink);font-weight:700}.ch .val{fill:var(--ink);font-weight:700;font-size:13px}.ch .val.vs{font-size:12px}.ch .gv{fill:var(--ink);font-weight:600}.ch .gv.on{font-weight:800}.ch .gk{fill:var(--ink);font-weight:600}
 .ch .gl,.ch .lane{stroke:var(--line);stroke-width:1}.ch .axis{stroke:var(--mute);stroke-width:1}
 .ch .selb{fill:var(--bg)}.ch .hit{fill:transparent;cursor:pointer}
 .ch .ka{fill:var(--ka)}.ch .kb{fill:var(--kb)}.ch .now{opacity:.55}
@@ -302,6 +302,21 @@ body{height:100%;overflow:hidden;overscroll-behavior:none}
 #more{flex:none;width:100%;min-height:52px;margin:8px 0 0;border-radius:14px;font-size:17px;font-weight:700;background:var(--bg)}
 #more small{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}
 .panel{overscroll-behavior:contain}
+#kgSheet{z-index:25}
+.kgsel{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-bottom:10px}
+.kgwhen{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.kgday{flex:1;display:grid;text-align:center;line-height:1.25}.kgday b{font-size:19px}.kgday small{font-size:13px;color:var(--mute)}
+.kgwhen input[type=time]{width:auto;flex:0 0 auto;min-height:48px;font-size:17px}
+.kghave{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:14px;color:var(--mute)}
+.kghave button{min-height:36px;padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px;color:var(--ink)}
+#kgHint.saved{color:var(--go);font-weight:600}
+@media (max-width:440px){.kgsel{grid-template-columns:1fr}}
+.lmode{flex:none;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.lmode button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;font-size:16px;font-weight:700;color:var(--mute);white-space:nowrap;touch-action:manipulation}
+.lmode button[aria-pressed=true]{background:var(--btn);color:var(--bink)}
+#statBtn{margin-left:auto}
+body.touch .ear,body.touch #voiceWarn,body.touch #startCard{display:none!important}
+@media(max-width:600px){.top h1{display:none}.lmode .long{display:none}.lmode button{padding:0 11px;font-size:15px}}
 @media (max-width:699px){body.lopen .board{display:none}body.lopen .grid{grid-template-rows:minmax(0,1fr)}}
 @media not ((max-width:699px) or (max-aspect-ratio:6/5)){.toast{left:auto;right:24px;transform:none;max-width:clamp(270px,25vw,350px)}}
 /* 아주 낮은 화면(가로로 눕힌 휴대폰 등)은 고정하지 않고 스크롤 */
@@ -322,6 +337,7 @@ body{height:100%;overflow:hidden;overscroll-behavior:none}
 <div class="wrap">
   <header class="top">
     <h1>쌍둥이 기록</h1>
+    <div class="lmode" id="lmode" role="group" aria-label="기록 방법"><button type="button" data-m="voice" aria-pressed="false">🎤 말로<span class="long"> 기록</span></button><button type="button" data-m="touch" aria-pressed="false">✋ 터치<span class="long">만</span></button></div>
     <button class="ear" id="ear" type="button" data-s="off" aria-live="polite" aria-label="듣기 상태 보기"><span class="dot"></span><b id="earState">아직 듣지 않아요</b></button>
     <span class="sync" id="sync">이 기기에 저장</span>
     <button class="ghost" id="statBtn" type="button">통계</button>
@@ -388,15 +404,18 @@ body{height:100%;overflow:hidden;overscroll-behavior:none}
       <button class="primary" id="talkBtn" type="button" hidden>눌러서 바로 말하기</button>
       <button class="ghost" id="pauseBtn" type="button" hidden>잠시 멈춤</button>
     </div>
-    <p class="note"><span id="modeEx"></span> 더 정확하게 하려면 "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 말하세요. "방금 기록 뭐야", "방금 기록 수정해 줘", "방금 기록 지워 줘", "되돌려 줘", "첫째 마지막 수유 언제야", "첫째 오늘 얼마나 먹었어"도 알아들어요. 위의 '통계'를 누르면 날마다 먹은 양, 1회 평균, 소변·대변 횟수를 볼 수 있어요. 터치: 아기 칸의 소변·대변 버튼은 누르면 바로 기록돼요. 분유는 먹이기 시작할 때 누르고, 다 먹으면 '다 먹었어요'를 눌러 남긴 양을 고르면 돼요. 말로는 "첫째 맘마"라고 하면 얼마나 먹일지 물어보고, 다 먹은 뒤 "첫째 20미리 남겼어"라고 하면 기록해요. 소변은 "첫째 쉬야", 대변은 "첫째 똥"이라고 해도 돼요. 몸무게·체온은 아기 칸의 '입력'을 누르거나 "첫째 몸무게 3.456킬로"라고 말하면 돼요. 몸무게를 넣으면 그날 먹어야 할 분유량을 대략 알려 줘요. <span id="aliasEx"></span> 오른쪽 기록을 누르면 고치거나 지울 수 있고, 더 전 기록은 '이전 기록 펼치기'를 누르면 보여요.</p>
+    <p class="note"><span id="modeEx"></span> 더 정확하게 하려면 "<b id="wakeEx">기록</b>"이라고 부르고 '띵' 소리가 나면 말하세요. "방금 기록 뭐야", "방금 기록 수정해 줘", "방금 기록 지워 줘", "되돌려 줘", "첫째 마지막 수유 언제야", "첫째 오늘 얼마나 먹었어"도 알아들어요. 위의 '통계'를 누르면 날마다 먹은 양, 1회 평균, 소변·대변 횟수를 볼 수 있어요. 터치: 아기 칸의 소변·대변 버튼은 누르면 바로 기록돼요. 분유는 먹이기 시작할 때 누르고, 다 먹으면 '다 먹었어요'를 눌러 남긴 양을 고르면 돼요. 말로는 "첫째 맘마"라고 하면 얼마나 먹일지 물어보고, 다 먹은 뒤 "첫째 20미리 남겼어"라고 하면 기록해요. 소변은 "첫째 쉬야", 대변은 "첫째 똥"이라고 해도 돼요. 몸무게·체온은 아기 칸의 '입력'을 누르거나 "첫째 몸무게 3.456킬로"라고 말하면 돼요. 몸무게를 넣으면 그날 먹어야 할 분유량을 대략 알려 줘요. <span id="aliasEx"></span> 위쪽 '말로 기록 / 터치만'으로 듣기를 켜고 끌 수 있어요. 오른쪽 기록을 누르면 고치거나 지울 수 있고, 더 전 기록은 '이전 기록 펼치기'를 누르면 보여요.</p>
   </div>
 </div>
 
 <div class="sheet" id="kgSheet" hidden>
   <form class="panel" id="kgForm" novalidate>
     <div class="ph"><h3 id="kgTitle">몸무게</h3><button type="button" class="ghost" id="kgClose">닫기</button></div>
+    <div class="kgsel"><div class="seg" id="kgKid" role="group" aria-label="아기"><button type="button" data-k="a" data-name="a" aria-pressed="false">첫째</button><button type="button" data-k="b" data-name="b" aria-pressed="false">둘째</button></div><div class="seg" id="kgKind" role="group" aria-label="종류"><button type="button" data-kind="kg" aria-pressed="false">몸무게</button><button type="button" data-kind="temp" aria-pressed="false">체온</button></div></div>
+    <div class="kgwhen"><button type="button" class="adj" id="kgPrev" aria-label="하루 전">◀</button><div class="kgday"><b id="kgDay"></b><small id="kgRel"></small></div><button type="button" class="adj" id="kgNext" aria-label="하루 뒤">▶</button><input type="time" id="kgTime" aria-label="잰 시각"></div>
     <div class="kgrow"><input type="number" id="kgIn" inputmode="decimal" step="0.001" min="0.5" max="30" placeholder="예: 3.456" aria-label="몸무게 (kg)"><span id="kgUnit">kg</span></div>
     <p class="hint" id="kgHint">잰 숫자를 넣어 주세요. 그램으로 넣어도 돼요 (예: 3456).</p>
+    <div class="kghave" id="kgHave"></div>
     <div class="act"><button class="primary" type="submit">저장</button></div>
   </form>
 </div>
@@ -506,7 +525,7 @@ body{height:100%;overflow:hidden;overscroll-behavior:none}
     <p class="hint" style="margin:0 0 8px">기록은 이 기기의 브라우저에만 있어요. 가끔 백업 파일로 저장해 두세요.</p>
     <div class="act" style="margin-top:0"><button class="ghost" type="button" id="bkSave">백업 파일 저장</button><button class="ghost" type="button" id="bkLoad">백업 불러오기</button><button class="ghost" type="button" id="csv">엑셀용 CSV</button></div>
     <input class="file" type="file" id="bkFile" accept="application/json,.json">
-    <p class="hint" style="margin-top:14px">버전 10 · 화면 고정, 아기 칸 크게, 체온·몸무게 그래프</p>
+    <p class="hint" style="margin-top:14px">버전 11 · 말로/터치 고르기, 지난 몸무게·체온 넣기, 그래프 숫자 바로 보기</p>
     <div class="act" style="margin-top:6px"><button class="ghost" type="button" id="reloadBtn">새 버전 받기 (새로 고침)</button></div>
   </form>
 </div>
@@ -2315,6 +2334,32 @@ $('#fDel').addEventListener('click', () => {
 });
 $('#toastUndo').addEventListener('click', () => { if (undo()) toast('되돌렸어요'); });
 $('#startBtn').addEventListener('click', startEar);
+/* 듣기 방식: '말로 기록'은 계속 듣고, '터치만'은 마이크를 끄고 버튼으로만 기록한다. 고른 것은 이 기기에 기억 */
+const LISTEN_KEY = 'twinlog.kiosk.listen';
+let listenMode = 'voice';
+try { if (localStorage.getItem(LISTEN_KEY) === 'touch') listenMode = 'touch'; } catch (_) {}
+function paintMode() {
+  document.body.classList.toggle('touch', listenMode === 'touch');
+  document.querySelectorAll('#lmode [data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === listenMode)));
+}
+function stopEar() {
+  ear.on = false; ear.paused = false; ear.armedUntil = 0; ear.pending = null; ear.edit = null; ear.ask = null;
+  clearTimeout(loopTimer);
+  if (gs.rec) { gs.quiet = true; try { gs.rec.abort(); } catch (_) {} }
+  closeMic();
+  $('#startBtn').hidden = false; $('#startBtn').disabled = false; $('#talkBtn').hidden = true; $('#pauseBtn').hidden = true;
+  idleState();
+}
+$('#lmode').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-m]'); if (!b) return;
+  const m = b.dataset.m;
+  if (m === listenMode && (m === 'touch' || ear.on)) return;
+  listenMode = m; try { localStorage.setItem(LISTEN_KEY, m); } catch (_) {}
+  paintMode(); keepAwake();
+  if (m === 'touch') { stopEar(); toast('터치로만 기록해요. 말은 듣지 않아요'); }
+  else startEar();
+});
+paintMode(); keepAwake();
 $('#ear').addEventListener('click', () => { $('#earSheet').hidden = false; });
 $('#earClose').addEventListener('click', () => { $('#earSheet').hidden = true; });
 $('#earSheet').addEventListener('click', ev => { if (ev.target.id === 'earSheet') $('#earSheet').hidden = true; });
@@ -2329,38 +2374,68 @@ $('#board').addEventListener('click', ev => {
   if (act === 'kg') return openKg(k);
   if (act === 'temp') return openKg(k, 'temp');
 });
-let kgKid = null;
-let kgKind = 'kg';   // 같은 창으로 몸무게(kg)와 체온(temp)을 넣는다
-function openKg(k, kind = 'kg') {
-  kgKid = k; kgKind = kind;
-  const t = kind === 'temp', inp = $('#kgIn');
-  const last = all().find(e => e.baby === k && (t ? e.type === 'temp' && e.temp != null : e.type === 'weight' && e.kg));
-  $('#kgTitle').textContent = dn(k) + (t ? ' 체온' : ' 몸무게');
-  $('#kgUnit').textContent = t ? '℃' : 'kg';
-  inp.value = ''; inp.step = t ? '0.1' : '0.001'; inp.min = t ? '34' : '0.5'; inp.max = t ? '42' : '30';
-  inp.setAttribute('aria-label', t ? '체온 (℃)' : '몸무게 (kg)');
-  inp.placeholder = last ? '지난번 ' + (t ? last.temp : last.kg) : t ? '예: 36.8' : '예: 3.456';
-  $('#kgHint').textContent = t ? '잰 체온을 넣어 주세요 (예: 36.8).' : '잰 숫자를 넣어 주세요. 그램으로 넣어도 돼요 (예: 3456).';
+let kgKid = null, kgKind = 'kg', kgDay = null, kgStay = false;
+// 같은 창으로 몸무게(kg)와 체온(temp)을 넣는다. ◀로 지난 날짜를 고르면 저장한 뒤에도 창이 열려 있어 여러 날을 이어서 넣을 수 있다
+function openKg(k, kind = 'kg', day) {
+  const now = new Date(), today = ymd(now.getTime());
+  kgKid = k; kgKind = kind; kgStay = !!day; kgDay = typeof day === 'string' && day < today ? day : today;
+  $('#kgTime').value = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  $('#kgIn').value = '';
+  paintKg();
   $('#toast').hidden = true;
   $('#kgSheet').hidden = false;
-  setTimeout(() => inp.focus(), 50);
+  setTimeout(() => $('#kgIn').focus(), 50);
+}
+const kgOfDay = (k, kind, d) => { const d0 = dOf(d).getTime(), d1 = dOf(addDay(d, 1)).getTime(); return all().filter(e => e.baby === k && e.start >= d0 && e.start < d1 && (kind === 'temp' ? e.type === 'temp' && e.temp != null : e.type === 'weight' && e.kg)).sort((x, y) => x.start - y.start); };
+function paintKg(msg) {
+  const t = kgKind === 'temp', inp = $('#kgIn'), k = kgKid, today = ymd(Date.now());
+  document.querySelectorAll('#kgKid [data-k]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  document.querySelectorAll('#kgKind [data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kgKind)));
+  $('#kgTitle').textContent = dn(k) + (t ? ' 체온' : ' 몸무게');
+  $('#kgUnit').textContent = t ? '℃' : 'kg';
+  inp.step = t ? '0.1' : '0.001'; inp.min = t ? '34' : '0.5'; inp.max = t ? '42' : '30';
+  inp.setAttribute('aria-label', t ? '체온 (℃)' : '몸무게 (kg)');
+  const last = all().find(e => e.baby === k && (t ? e.type === 'temp' && e.temp != null : e.type === 'weight' && e.kg));
+  inp.placeholder = last ? '지난번 ' + (t ? last.temp : last.kg) : t ? '예: 36.8' : '예: 3.456';
+  $('#kgDay').textContent = mdw(kgDay);
+  $('#kgRel').textContent = relDay(kgDay) || Math.round((dOf(today) - dOf(kgDay)) / 864e5) + '일 전';
+  $('#kgNext').disabled = kgDay >= today;
+  const h = $('#kgHint');
+  h.classList.toggle('saved', !!msg);
+  h.textContent = msg || (t ? '잰 체온을 넣어 주세요 (예: 36.8).' : '잰 숫자를 넣어 주세요. 그램으로 넣어도 돼요 (예: 3456).');
+  const have = kgOfDay(k, kgKind, kgDay);
+  $('#kgHave').innerHTML = `<span>이날 ${t ? '체온' : '몸무게'}:</span>` + (have.length ? have.map(e => `<button type="button" data-id="${esc(e.id)}">${esc(hm(e.start))} · ${t ? e.temp + '℃' : e.kg + 'kg'}</button>`).join('') : '<span>아직 없어요</span>');
 }
 const closeKg = () => { kgKid = null; $('#kgSheet').hidden = true; };
+$('#kgKid').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (b && kgKid) { kgKid = b.dataset.k; paintKg(); $('#kgIn').focus(); } });
+$('#kgKind').addEventListener('click', ev => { const b = ev.target.closest('[data-kind]'); if (b && kgKid) { kgKind = b.dataset.kind; $('#kgIn').value = ''; paintKg(); $('#kgIn').focus(); } });
+$('#kgPrev').addEventListener('click', () => { if (!kgKid) return; kgDay = addDay(kgDay, -1); kgStay = true; paintKg(); });
+$('#kgNext').addEventListener('click', () => { if (!kgKid) return; if (kgDay < ymd(Date.now())) kgDay = addDay(kgDay, 1); paintKg(); });
+$('#kgHave').addEventListener('click', ev => { const b = ev.target.closest('[data-id]'); if (!b) return; const e = all().find(x => x.id === b.dataset.id); if (!e) return; closeKg(); openSheet(e, 'entry'); });
 $('#kgForm').addEventListener('submit', ev => {
   ev.preventDefault();
   if (!kgKid) return;
-  const v = parseFloat(String($('#kgIn').value).replace(',', '.'));
+  const v = parseFloat(String($('#kgIn').value).replace(',', '.')), at = dOf(kgDay), tm = /^(\d{1,2}):(\d{2})/.exec($('#kgTime').value || '');
+  if (tm) at.setHours(+tm[1], +tm[2], 0, 0); else { const n = new Date(); at.setHours(n.getHours(), n.getMinutes(), 0, 0); }
+  const start = at.getTime();
+  if (start > Date.now() + 6e5) { $('#kgHint').classList.remove('saved'); $('#kgHint').textContent = '아직 오지 않은 시각이에요. 시각을 확인해 주세요.'; return; }
   let e;
   if (kgKind === 'temp') {
-    if (!(v >= 34 && v <= 42)) { $('#kgHint').textContent = '34℃에서 42℃ 사이로 넣어 주세요.'; return; }
-    e = makeEntry({ type: 'temp', start: Date.now(), temp: Math.round(v * 10) / 10, src: '터치' }, kgKid);
+    if (!(v >= 34 && v <= 42)) { $('#kgHint').classList.remove('saved'); $('#kgHint').textContent = '34℃에서 42℃ 사이로 넣어 주세요.'; return; }
+    e = makeEntry({ type: 'temp', start, temp: Math.round(v * 10) / 10, src: '터치' }, kgKid);
   } else {
     const kg = kgOf(v);
-    if (kg == null) { $('#kgHint').textContent = '0.5kg에서 30kg 사이로 넣어 주세요.'; return; }
-    e = makeEntry({ type: 'weight', start: Date.now(), kg, src: '터치' }, kgKid);
+    if (kg == null) { $('#kgHint').classList.remove('saved'); $('#kgHint').textContent = '0.5kg에서 30kg 사이로 넣어 주세요.'; return; }
+    e = makeEntry({ type: 'weight', start, kg, src: '터치' }, kgKid);
+  }
+  store.put(e); lastAct = { add: [e] }; markLast([e]);
+  if (kgStay || kgDay !== ymd(Date.now())) {   // 지난 기록을 이어서 넣는 중: 창은 그대로, 넣은 것을 바로 보여 준다
+    $('#kgIn').value = '';
+    paintKg('저장했어요: ' + mdw(kgDay) + ' ' + hm(start) + ' ' + nm(kgKid) + ' ' + (kgKind === 'temp' ? e.temp + '℃' : e.kg + 'kg'));
+    $('#kgIn').focus();
+    return;
   }
   closeKg();
-  store.put(e); lastAct = { add: [e] }; markLast([e]);
   announce([e]);
 });
 $('#kgClose').addEventListener('click', closeKg);
@@ -2463,6 +2538,29 @@ function dayFeeds(k, d, list) {
 const fx = v => Math.round(v * 10) / 10;
 const niceStep = (max, n, int) => { const raw = max / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p, st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; return int ? Math.max(1, Math.round(st)) : st; };
 const barPath = (x, b, w, h) => { if (h <= 0) return ''; const r = Math.min(4, h, w / 2); return `M${fx(x)} ${fx(b)}V${fx(b - h + r)}Q${fx(x)} ${fx(b - h)} ${fx(x + r)} ${fx(b - h)}H${fx(x + w - r)}Q${fx(x + w)} ${fx(b - h)} ${fx(x + w)} ${fx(b - h + r)}V${fx(b)}Z`; };
+// 글자 폭 어림 (숫자·기호는 좁게, 한글은 넓게)
+const tw = (s, fs = 13) => [...String(s)].reduce((w, c) => w + (/[0-9+\-−±]/.test(c) ? 0.62 : /[.,:]/.test(c) ? 0.32 : /[a-z%℃]/i.test(c) ? 0.6 : 1) * fs, 0);
+// 값 글자를 겹치지 않게 놓는다: 고른 날, 최근 날부터 자리를 잡고 겹치는 것은 뺀다
+function placeLabels(cands) {
+  const put = [];
+  cands.sort((x, y) => y.pri - x.pri);
+  for (const c of cands) {
+    const h = c.fs || 13, bx = [c.x - c.w / 2 - 2, c.y - h, c.x + c.w / 2 + 2, c.y + 3];
+    if (put.some(p => bx[0] < p.bx[2] && bx[2] > p.bx[0] && bx[1] < p.bx[3] && bx[3] > p.bx[1])) continue;
+    put.push({ bx, html: c.html });
+  }
+  return put.map(p => p.html).join('');
+}
+const sgn = g => (g > 0 ? '+' : g < 0 ? '−' : '±') + Math.abs(g);
+// 몸무게 하루 증가량(g): 그날 마지막 몸무게를 직전에 잰 날과 비교. 며칠 건너뛰었으면 하루 평균
+function gainsOf(k, list, days) {
+  const M = [...dayTotals(k, list).values()].filter(s => s.kg != null).sort((x, y) => (x.day < y.day ? -1 : 1));
+  return days.map(d => {
+    const i = M.findIndex(s => s.day === d); if (i < 1) return null;
+    const p = M[i - 1], n = Math.max(1, Math.round((dOf(d) - dOf(p.day)) / 864e5)), tot = Math.round((M[i].kg - p.kg) * 1000);
+    return { g: Math.round(tot / n), n, tot };
+  });
+}
 function frame({ days, W, H, vmax, int, sel, dom, tfmt }) {   // 눈금, 날짜, 고른 날 띠. dom = [아래, 위, 간격]: 0에서 시작하지 않는 그래프
   const L = 40, R = 8, T = 22, B = 36, pw = W - L - R, ph = H - T - B, n = days.length, band = pw / n;
   let lo = 0, top, step;
@@ -2486,8 +2584,8 @@ const dayGroup = (d, tip, x, w, y, h, marks) => `<g class="dg" data-day="${d}"><
 function colChart({ days, series, W, H, int, sel, today, tip, aria }) {
   const vmax = Math.max(0, ...series.flatMap(s => s.v.concat(s.rec || []).filter(x => x != null)));
   const F = frame({ days, W, H, vmax, int, sel }), ns = series.length;
-  const bw = Math.max(5, Math.min(24, (F.band * 0.7 - (ns - 1) * 2) / ns)), gw = ns * bw + (ns - 1) * 2, lbl = ns === 1 ? bw >= 10 : bw >= 20;
-  let g = '', vals = '';
+  const bw = Math.max(5, Math.min(24, (F.band * 0.7 - (ns - 1) * 2) / ns)), gw = ns * bw + (ns - 1) * 2, cands = [];
+  let g = '';
   days.forEach((d, i) => {
     let m = '';
     series.forEach((s, j) => {
@@ -2495,11 +2593,11 @@ function colChart({ days, series, W, H, int, sel, today, tip, aria }) {
       if (v == null) return;
       m += `<path class="bar k${s.k}${d === today ? ' now' : ''}" d="${barPath(x, F.base, bw, F.base - F.y(v))}"/>`;
       if (r) m += `<line class="rec" x1="${fx(x - 3)}" x2="${fx(x + bw + 3)}" y1="${fx(F.y(r))}" y2="${fx(F.y(r))}"/>`;
-      if (i === F.si && lbl) vals += `<text class="val" x="${fx(x + bw / 2)}" y="${fx((r && Math.abs(F.y(r) - F.y(v)) < 18 ? Math.min(F.y(r), F.y(v)) : F.y(v)) - 6)}" text-anchor="middle">${v}</text>`;
+      if (v || i === F.si) { const ly = (r && Math.abs(F.y(r) - F.y(v)) < 18 ? Math.min(F.y(r), F.y(v)) : F.y(v)) - 6; cands.push({ x: x + bw / 2, y: ly, w: tw(v), pri: i === F.si ? 1e4 : i, html: `<text class="val" x="${fx(x + bw / 2)}" y="${fx(ly)}" text-anchor="middle">${v}</text>` }); }
     });
     g += dayGroup(d, tip(d), F.L + F.band * i, F.band, 0, H, m);
   });
-  return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${F.back}${g}${vals}${F.xl}</svg>`;
+  return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${F.back}${g}${placeLabels(cands)}${F.xl}</svg>`;
 }
 function lineChart({ days, series, W, H, sel, tip, aria }) {
   const vmax = Math.max(0, ...series.flatMap(s => s.v.filter(x => x != null)));
@@ -2511,32 +2609,39 @@ function lineChart({ days, series, W, H, sel, tip, aria }) {
     if (p) lines += `<path class="ln k${s.k}" d="${p}"/>`;
   });
   days.forEach((d, i) => g += dayGroup(d, tip(d), F.L + F.band * i, F.band, 0, H, series.map(s => (s.v[i] == null ? '' : `<circle class="dot k${s.k}" cx="${fx(F.cx(i))}" cy="${fx(F.y(s.v[i]))}" r="4"/>`)).join('')));
-  if (F.si >= 0) {   // 고른 날 값: 큰 값은 점 위, 작은 값은 점 아래
-    const end = F.si > days.length / 2;
-    series.map(s => s.v[F.si]).filter(v => v != null).sort((x, y) => y - x).forEach((v, j) => vals += `<text class="val" x="${fx(F.cx(F.si) + (end ? -9 : 9))}" y="${fx(F.y(v) + (j ? 17 : -9))}" text-anchor="${end ? 'end' : 'start'}">${v}</text>`);
-  }
+  const cands = [];   // 날마다 값: 큰 값은 점 위, 작은 값은 점 아래
+  days.forEach((d, i) => series.map(s => s.v[i]).filter(v => v != null).sort((x, y) => y - x).forEach((v, j) => { const ly = F.y(v) + (j ? 19 : -9); cands.push({ x: F.cx(i), y: ly, w: tw(v), pri: i === F.si ? 1e4 : i, html: `<text class="val" x="${fx(F.cx(i))}" y="${fx(ly)}" text-anchor="middle">${v}</text>` }); }));
+  vals = placeLabels(cands);
   return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${F.back}${lines}${g}${vals}${F.xl}</svg>`;
 }
 // 몸무게·체온: 잰 날에 점을 찍고, 사이에 안 잰 날이 있어도 점과 점을 선으로 잇는다. 세로축은 값 근처에서 시작
-function trendChart({ days, series, W, H, sel, aria, unit, minSpan, key }) {
+function trendChart({ days, series, W, H, sel, aria, unit, minSpan, key, gains }) {
   const vals = series.flatMap(s => s.v.filter(x => x != null)), r3 = v => String(Math.round(v * 1000) / 1000);
   let a = vals.length ? Math.min(...vals) : 0, b = vals.length ? Math.max(...vals) : minSpan;
   const span = Math.max(b - a, minSpan), mid = (a + b) / 2;
   a = mid - span * 0.65; b = mid + span * 0.65;
   const st = niceStep(b - a, 4, false); a = Math.floor(a / st) * st; b = Math.ceil(b / st) * st;
   const F = frame({ days, W, H, vmax: 0, int: false, sel, dom: [a, b, st], tfmt: r3 });
-  let lines = '', g = '', lab = '';
+  let lines = '', g = '', rows = '';
+  const cands = [];
   series.forEach(s => { const p = []; s.v.forEach((v, i) => { if (v != null) p.push(fx(F.cx(i)) + ' ' + fx(F.y(v))); }); if (p.length > 1) lines += `<path class="ln k${s.k}" d="M${p.join('L')}"/>`; });
+  days.forEach((d, i) => series.map(s => s.v[i]).filter(v => v != null).sort((x, y) => y - x).forEach((v, j) => { const ly = F.y(v) + (j ? 20 : -10); cands.push({ x: F.cx(i), y: ly, w: tw(r3(v), 12), fs: 12, pri: i === F.si ? 1e4 : i, html: `<text class="val vs" x="${fx(F.cx(i))}" y="${fx(ly)}" text-anchor="middle">${r3(v)}</text>` }); }));
   days.forEach((d, i) => {
     const m = series.map(s => { const v = s.v[i]; if (v == null) return ''; const tip = mdw(d) + ' · ' + nm(s.k) + ' ' + r3(v) + unit;
       return `<circle class="dot k${s.k}" cx="${fx(F.cx(i))}" cy="${fx(F.y(v))}" r="5"/><circle class="dhit" data-tid="${key}-${s.k}-${d}" data-tip="${esc(tip)}" cx="${fx(F.cx(i))}" cy="${fx(F.y(v))}" r="14"><title>${esc(tip)}</title></circle>`; }).join('');
     g += dayGroup(d, mdw(d) + ' · ' + series.map(s => nm(s.k) + ' ' + (s.v[i] == null ? '—' : r3(s.v[i]) + unit)).join(' · '), F.L + F.band * i, F.band, 0, H, m);
   });
-  if (F.si >= 0) {
-    const end = F.si > days.length / 2;
-    series.map(s => s.v[F.si]).filter(v => v != null).sort((x, y) => y - x).forEach((v, j) => lab += `<text class="val" x="${fx(F.cx(F.si) + (end ? -11 : 11))}" y="${fx(F.y(v) + (j ? 17 : -9))}" text-anchor="${end ? 'end' : 'start'}">${r3(v)}</text>`);
+  let HH = H;
+  if (gains) {   // 날짜 아래에 아이마다 하루 증가량(g)을 한 줄씩
+    gains.forEach((gr, r) => {
+      const yy = H + 16 + r * 22, c = [];
+      rows += `<circle class="key k${gr.k}" cx="8" cy="${yy - 4}" r="4"/><text class="tk gk" x="16" y="${yy}">${esc(nm(gr.k))}</text>`;
+      gr.v.forEach((x, i) => { if (x) c.push({ x: F.cx(i), y: yy, w: tw(sgn(x.g), 12), fs: 12, pri: i === F.si ? 1e4 : i, html: `<text class="gv${i === F.si ? ' on' : ''}" x="${fx(F.cx(i))}" y="${yy}" text-anchor="middle">${sgn(x.g)}</text>` }); });
+      rows += placeLabels(c);
+    });
+    HH = H + 8 + gains.length * 22;
   }
-  return `<svg class="ch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${F.back}${lines}${g}${lab}${F.xl}</svg>`;
+  return `<svg class="ch" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}" role="img" aria-label="${esc(aria)}">${F.back}${lines}${g}${placeLabels(cands)}${F.xl}${rows}</svg>`;
 }
 // 날마다 먹은 시각: 한 칸이 하루(위 0시 → 아래 24시), 점 하나가 한 번 먹은 때. 두 아이면 칸 안 왼쪽 줄이 첫째, 오른쪽 줄이 둘째
 function rasterChart({ days, kids, list, W, sel }) {
@@ -2574,7 +2679,7 @@ function daySummary(d, kids, list) {
   const r = relDay(d);
   const rows = kids.map(k => {
     const s = dayTotals(k, list).get(d), rec = recOn(k, list, d), a = avgOf(s);
-    const cells = !s ? '' : [['먹은 양', s.feeds ? s.ml + 'ml' : '—', rec && s.ml ? `권장의 ${Math.round(s.ml / rec * 100)}%` : ''], ['수유', s.feeds + '회'], ['1회 평균', a != null ? a + 'ml' : '—'], ['소변', s.pee + '회'], ['대변', s.poo + '회']].concat(s.tmax != null ? [['체온', s.tmax + '℃', s.tlast !== s.tmax ? '마지막 ' + s.tlast + '℃' : '']] : [], s.kg != null ? [['몸무게', s.kg + 'kg']] : [])
+    const cells = !s ? '' : [['먹은 양', s.feeds ? s.ml + 'ml' : '—', rec && s.ml ? `권장의 ${Math.round(s.ml / rec * 100)}%` : ''], ['수유', s.feeds + '회'], ['1회 평균', a != null ? a + 'ml' : '—'], ['소변', s.pee + '회'], ['대변', s.poo + '회']].concat(s.tmax != null ? [['체온', s.tmax + '℃', s.tlast !== s.tmax ? '마지막 ' + s.tlast + '℃' : '']] : [], s.kg != null ? [['몸무게', s.kg + 'kg', (x => !x ? '' : x.n === 1 ? '전날보다 ' + sgn(x.tot) + 'g' : x.n + '일 전보다 ' + sgn(x.tot) + 'g')(gainsOf(k, list, [d])[0])]] : [])
       .map(([l, v, sub]) => `<div><dt>${l}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`).join('');
     return `<div class="dsk k${k}"><div class="dsn"><i></i>${esc(dn(k))}</div>${cells ? `<dl>${cells}</dl>` : '<span class="fsum">기록이 없어요</span>'}</div>`;
   }).join('');
@@ -2593,15 +2698,17 @@ function statCharts(list, kids, W) {
   const fMl = s => (s.feeds ? s.ml : 0), ml = ser(fMl, true), hasRec = ml.some(x => x.rec.some(Boolean));
   const legend = `<div class="lgd">${kids.length > 1 ? kids.map(k => `<span><i class="sw k${k}"></i>${esc(dn(k))}</span>`).join('') : ''}${hasRec ? '<span><i class="lk"></i>권장량</span>' : ''}<span><i class="sw k${kids[0]} now"></i>오늘 (아직 하루가 안 끝남)</span></div>`;
   const range = `<div class="seg sm" role="group" aria-label="기간">${[7, 14, 30].map(r => `<button type="button" data-r="${r}" aria-pressed="${statRange === r}">${r}일</button>`).join('')}</div>`;
-  const card = (title, sub, svg, cls) => `<section class="chcard${cls ? ' ' + cls : ''}"><h4>${title}</h4><p class="sub">${sub}</p>${svg}</section>`;
-  const wt = ser(s => s.kg), wd = wt.map(x => { const v = x.v.filter(y => y != null); if (v.length < 2) return ''; const g = Math.round((v[v.length - 1] - v[0]) * 1000); return nm(x.k) + ' ' + (g >= 0 ? '+' : '−') + Math.abs(g) + 'g'; }).filter(Boolean);
+  const card = (title, sub, svg, cls, act) => `<section class="chcard${cls ? ' ' + cls : ''}">${act ? `<div class="chh"><h4>${title}</h4>${act}</div>` : `<h4>${title}</h4>`}<p class="sub">${sub}</p>${svg}</section>`;
+  const past = kind => `<button type="button" class="ghost pastb" data-past="${kind}">＋ 지난 기록 넣기</button>`;
+  const wt = ser(s => s.kg), wd = wt.map(x => { const ix = x.v.map((v, i) => (v != null ? i : -1)).filter(i => i >= 0); if (ix.length < 2) return ''; const a = ix[0], b = ix[ix.length - 1], g = Math.round((x.v[b] - x.v[a]) * 1000); return nm(x.k) + ' ' + sgn(g) + 'g (하루 ' + sgn(Math.round(g / (b - a))) + 'g)'; }).filter(Boolean);
+  const gains = kids.map(k => ({ k, v: gainsOf(k, list, days) })), anyGain = gains.some(x => x.v.some(Boolean));
   const cnt = (title, f) => card(title, '회', colChart({ ...c, series: ser(f), W: half, H: 190, int: true, tip: tip(f, '회'), aria: '날짜별 ' + title }));
   return `<div class="chtop">${legend}${range}</div>` + daySummary(statDay, kids, list) + '<div class="chgrid">' +
-    card('하루 먹은 양', 'ml · 막대를 누르면 그날 숫자를 위에 보여 줘요', colChart({ ...c, series: ml, W: full, H: 240, int: false, tip: tip(fMl, 'ml'), aria: '날짜별 하루 먹은 양' }), 'full') +
+    card('하루 먹은 양', 'ml · 막대나 날짜를 누르면 그날을 골라요', colChart({ ...c, series: ml, W: full, H: 240, int: false, tip: tip(fMl, 'ml'), aria: '날짜별 하루 먹은 양' }), 'full') +
     card('1회 평균 수유량', 'ml', lineChart({ ...c, series: ser(s => avgOf(s)), W: half, H: 190, tip: tip(s => avgOf(s), 'ml'), aria: '날짜별 1회 평균 수유량' })) +
     cnt('수유 횟수', s => s.feeds) + cnt('소변 횟수', s => s.pee) + cnt('대변 횟수', s => s.poo) +
-    card('몸무게', 'kg' + (wd.length ? ' · 이 기간 ' + wd.join(' · ') : '') + ' · 점을 누르면 값을 보여 줘요', trendChart({ ...c, series: wt, W: half, H: 210, unit: 'kg', minSpan: 0.3, key: 'w', aria: '날짜별 몸무게' })) +
-    card('체온', '℃ · 하루 중 가장 높은 값', trendChart({ ...c, series: ser(s => s.tmax), W: half, H: 210, unit: '℃', minSpan: 1.2, key: 't', aria: '날짜별 가장 높은 체온' })) + '</div>';
+    card('몸무게', 'kg' + (wd.length ? ' · 이 기간 ' + wd.join(' · ') : '') + (anyGain ? ' · 아래 숫자는 하루에 늘어난 g (직전에 잰 날과 비교)' : ''), trendChart({ ...c, series: wt, W: full, H: 230, unit: 'kg', minSpan: 0.3, key: 'w', gains: anyGain ? gains : null, aria: '날짜별 몸무게' }), 'full', past('kg')) +
+    card('체온', '℃ · 하루 중 가장 높은 값', trendChart({ ...c, series: ser(s => s.tmax), W: full, H: 210, unit: '℃', minSpan: 1.2, key: 't', aria: '날짜별 가장 높은 체온' }), 'full', past('temp')) + '</div>';
 }
 function statDayView(list, kids, W) {
   const today = ymd(Date.now()), first = firstDay(list), d = statDay, r = relDay(d);
@@ -2680,6 +2787,8 @@ $('#statView').addEventListener('click', ev => { const b = ev.target.closest('[d
 $('#statMore').addEventListener('click', () => { statN += 14; renderStats(); });
 $('#statBody').addEventListener('click', ev => {
   const t = ev.target, today = ymd(Date.now());
+  const pb = t.closest('[data-past]');
+  if (pb) return openKg(statSel === 'b' ? 'b' : 'a', pb.dataset.past, statDay || today);
   const tp = t.closest('[data-tip]');
   if (tp) { statTip = tp.dataset.tid; const dd = tp.closest('[data-day]'); if (dd) statDay = dd.dataset.day; return renderStats(); }
   const had = statTip; statTip = null;
@@ -2699,11 +2808,12 @@ window.addEventListener('storage', ev => {
   if (ev.key !== CFG_KEY || !ev.newValue) return;
   try { cfg = normCfg(JSON.parse(ev.newValue)); applyTheme(); render(); idleState(); } catch (_) {}
 });
-document.addEventListener('pointerdown', () => { if (ear.on && ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {}); ensureMic(); });
+document.addEventListener('pointerdown', () => { if (!ear.lock) keepAwake(); if (ear.on && ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {}); ensureMic(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   renderBoard(all());
-  if (ear.on) { keepAwake(); if (ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {}); }
+  keepAwake();   // 기록 화면이니 듣기 방식과 상관없이 화면이 꺼지지 않게
+  if (ear.on && ear.ctx && ear.ctx.state !== 'running') ear.ctx.resume().catch(() => {});
 });
 setInterval(() => {
   renderBoard(all());
